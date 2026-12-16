@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnlyPlayer — macOS 本地视频播放器 · 什么都能播，一键投到电视 | onlywsx</title>
+<meta name="description" content="OnlyPlayer 是 onlywsx 为 macOS 打造的本地视频播放器：内置 FFmpeg，MKV、AVI、TS 直接打开；ASS 字幕与在线字幕、歌词、画中画；DLNA / Chromecast / Roku 投屏，零数据采集。">
+<meta name="theme-color" content="#0c0d11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff6b4a'/%3E%3Cpath d='M25 18v28l18-14z' fill='%23fff'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Instrument+Serif:ital@0;1&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+/* ============================================================
+   Tokens
+   ============================================================ */
+:root{
+  color-scheme: light;
+  --paper: #f4f1ea;
+  --paper-2: #ebe6da;
+  --ink: #131210;
+  --ink-2: #56524a;
+  --ink-3: #8b867b;
+  --line: rgba(19,18,16,.14);
+  --line-2: rgba(19,18,16,.3);
+  --coral: #ff6b4a;
+  --coral-deep: #e2492a;
+  --lime: #d9f24f;
+  --dark: #0c0d11;
+  --dark-2: #15171d;
+
+  --serif: "Instrument Serif", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --gutter: clamp(20px, 4.4vw, 64px);
+  --maxw: 1280px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+*, *::before, *::after{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 78px; }
+body{
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; line-height: 1.7;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img{ max-width: 100%; height: auto; display: block; }
+a{ color: inherit; text-decoration: none; }
+h1, h2, h3, h4, p, ul, ol, figure, blockquote{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+::selection{ background: var(--coral); color: #fff; }
+:focus-visible{ outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 4px; }
+
+.wrap{ width: 100%; max-width: calc(var(--maxw) + var(--gutter) * 2); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.mono{ font-family: var(--mono); }
+
+.js [data-reveal]{ opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.js [data-reveal].is-in{ opacity: 1; transform: none; }
+
+/* ============================================================
+   Nav
+   ============================================================ */
+.nav{
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(244, 241, 234, .86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner{ height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.nav-brand{ display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+.nav-back{ display: inline-flex; align-items: center; gap: 6px; transition: color .25s; }
+.nav-back:hover{ color: var(--coral-deep); }
+.nav-slash{ color: var(--line-2); font-weight: 400; }
+.nav-proj{ display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-weight: 500; }
+.nav-proj img{ width: 20px; height: 20px; border-radius: 6px; }
+.nav-links{ display: flex; gap: clamp(14px, 2.4vw, 30px); font-size: 13.5px; font-weight: 500; }
+.nav-links a{ position: relative; padding: 6px 0; transition: color .25s; white-space: nowrap; }
+.nav-links a::after{ content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1.5px; background: var(--coral-deep); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+.nav-links a:hover, .nav-links a.is-active{ color: var(--coral-deep); }
+.nav-links a:hover::after, .nav-links a.is-active::after{ transform: scaleX(1); }
+.nav-ext{
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  border: 1px solid var(--ink); border-radius: 999px; padding: 8px 15px;
+  font-size: 12.5px; font-weight: 600; line-height: 1;
+  transition: background .3s, color .3s, border-color .3s, transform .3s var(--ease);
+}
+.nav-ext:hover{ background: var(--ink); color: var(--paper); transform: translateY(-1px); }
+
+/* ============================================================
+   Hero (dark)
+   ============================================================ */
+.hero{
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 88% 8%, rgba(255, 107, 74, .22), transparent 60%),
+    radial-gradient(55% 55% at 0% 95%, rgba(217, 242, 79, .09), transparent 60%),
+    var(--dark);
+  color: var(--paper);
+  padding: clamp(44px, 6vw, 84px) 0 0;
+}
+.hero::before{
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(rgba(255, 255, 255, .1) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(80% 70% at 50% 30%, #000, transparent 85%);
+  mask-image: radial-gradient(80% 70% at 50% 30%, #000, transparent 85%);
+}
+.hero-grid{
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: clamp(28px, 4.4vw, 64px); align-items: center;
+}
+.crumbs{
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(244, 241, 234, .62);
+}
+.crumbs .w{ color: var(--dark); background: var(--coral); padding: 3px 9px; border-radius: 999px; font-weight: 700; letter-spacing: .06em; }
+.lockup{ display: flex; align-items: center; gap: clamp(14px, 1.8vw, 22px); margin-top: clamp(20px, 2.6vw, 30px); }
+.lockup img{ width: clamp(60px, 6.4vw, 92px); height: auto; border-radius: 22%; box-shadow: 0 18px 36px rgba(0, 0, 0, .45); flex: none; }
+.lockup h1{ font-size: clamp(42px, 6.4vw, 92px); font-weight: 900; letter-spacing: -.06em; line-height: .95; color: #fff; }
+.tagline{
+  margin-top: clamp(20px, 2.6vw, 30px);
+  font-size: clamp(26px, 3.4vw, 46px); font-weight: 900; letter-spacing: -.04em; line-height: 1.22;
+}
+.tagline em{ font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--coral); letter-spacing: -.01em; }
+.hero-lede{ margin-top: 16px; max-width: 31em; color: rgba(244, 241, 234, .72); font-size: clamp(15px, 1.2vw, 16.5px); line-height: 1.9; }
+.chips{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.chips li{
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.4;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, .24); color: rgba(244, 241, 234, .86);
+  background: rgba(255, 255, 255, .04);
+}
+.actions{ display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn{
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 13px 24px; border-radius: 999px; font-size: 15px; font-weight: 600; line-height: 1.2;
+  border: 1px solid rgba(244, 241, 234, .4);
+  transition: background .3s, color .3s, border-color .3s, transform .35s var(--ease);
+}
+.btn span{ display: inline-block; transition: transform .35s var(--ease); }
+.btn--coral{ background: var(--coral); border-color: var(--coral); color: #170904; }
+.btn--coral:hover{ background: #fff; border-color: #fff; transform: translateY(-2px); }
+.btn--ghost-dark:hover{ background: rgba(244, 241, 234, .12); transform: translateY(-2px); }
+.btn:hover span{ transform: translateX(3px); }
+
+.hero-visual{ position: relative; padding-bottom: clamp(24px, 4vw, 48px); }
+.shot-main{
+  border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, .55);
+  transform: rotate(.5deg);
+  transition: transform .9s var(--ease);
+}
+.hero-visual:hover .shot-main{ transform: rotate(0deg) translateY(-4px); }
+.shot-float{
+  position: absolute; left: clamp(-28px, -2.4vw, -10px); bottom: 0;
+  width: 54%; border-radius: 11px; overflow: hidden;
+  border: 4px solid var(--dark);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, .6);
+  transform: rotate(-2.5deg);
+  transition: transform .9s var(--ease);
+}
+.hero-visual:hover .shot-float{ transform: rotate(-1deg) translateY(-8px); }
+.badge-os{
+  position: absolute; right: 12px; top: -14px; z-index: 3;
+  background: var(--lime); color: #161a04;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  padding: 7px 12px; border-radius: 999px; transform: rotate(2deg);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
+}
+.hero-meta{
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(36px, 5vw, 60px);
+  border-top: 1px solid rgba(244, 241, 234, .16);
+}
+.hero-meta li{ padding: 20px 22px 24px 0; }
+.hero-meta li + li{ padding-left: 22px; border-left: 1px solid rgba(244, 241, 234, .14); }
+.hero-meta .k{ display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(244, 241, 234, .48); }
+.hero-meta .v{ display: block; margin-top: 6px; font-size: clamp(14px, 1.3vw, 16.5px); font-weight: 600; color: var(--paper); }
+
+/* ============================================================
+   Sections
+   ============================================================ */
+.section{ padding: clamp(64px, 8.4vw, 116px) 0; }
+.section + .section{ border-top: 1px solid var(--line); }
+.sec-head{
+  display: flex; align-items: baseline; gap: clamp(12px, 2vw, 22px); flex-wrap: wrap;
+  padding-top: 18px; border-top: 1.5px solid var(--ink);
+}
+.sec-num{ font-family: var(--serif); font-style: italic; font-size: clamp(20px, 2.4vw, 30px); color: var(--coral-deep); line-height: 1; }
+.sec-title{ font-size: clamp(28px, 4vw, 54px); font-weight: 900; letter-spacing: -.045em; line-height: 1.08; }
+.sec-en{ font-family: var(--mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.sec-note{ margin-left: auto; font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; color: var(--ink-2); }
+.sec-lead{
+  margin-top: clamp(22px, 3vw, 34px);
+  font-size: clamp(19px, 2.3vw, 30px); font-weight: 700; letter-spacing: -.025em; line-height: 1.45;
+  max-width: 22em;
+}
+.sec-body{ margin-top: 16px; max-width: 46em; color: var(--ink-2); font-size: 15.5px; line-height: 1.9; }
+
+/* Cards */
+.cards{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 16px); margin-top: clamp(28px, 4vw, 44px); }
+.cards--4{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card{
+  background: rgba(255, 255, 255, .46);
+  border: 1px solid var(--line);
+  border-radius: 20px; padding: clamp(20px, 2.2vw, 28px);
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease), background .3s;
+}
+.card:hover{ transform: translateY(-4px); background: rgba(255, 255, 255, .72); box-shadow: 0 18px 36px rgba(19, 18, 16, .08); }
+.card .k{ font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--coral-deep); }
+.card h3{ margin-top: 12px; font-size: clamp(17px, 1.6vw, 20px); font-weight: 700; letter-spacing: -.02em; line-height: 1.35; }
+.card p{ margin-top: 8px; color: var(--ink-2); font-size: 14.5px; line-height: 1.8; }
+.card code, .inline-code{ font-family: var(--mono); font-size: .88em; background: rgba(19, 18, 16, .07); padding: 1px 6px; border-radius: 5px; }
+
+/* Shots */
+.shots-2{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); margin-top: clamp(28px, 4vw, 44px); }
+.shots-1{ margin-top: clamp(28px, 4vw, 44px); }
+.shots-2 figure, .shots-1 figure{
+  border-radius: 18px; overflow: hidden; border: 1px solid var(--line);
+  background: #0e0f13; box-shadow: 0 24px 50px rgba(19, 18, 16, .14);
+}
+.shots-2 img, .shots-1 img{ width: 100%; cursor: zoom-in; transition: transform .8s var(--ease); }
+.shots-2 figure:hover img, .shots-1 figure:hover img{ transform: scale(1.02); }
+.figcap{
+  display: flex; gap: 10px; align-items: baseline;
+  margin-top: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: .02em;
+}
+.figcap b{ color: var(--coral-deep); font-weight: 600; }
+
+/* Format band */
+.format-band{
+  margin-top: clamp(28px, 4vw, 44px);
+  background:
+    radial-gradient(80% 100% at 100% 0%, rgba(255, 107, 74, .26), transparent 55%),
+    var(--dark);
+  color: var(--paper); border-radius: clamp(20px, 2.4vw, 30px);
+  padding: clamp(26px, 4vw, 54px);
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(20px, 3vw, 48px); align-items: end;
+}
+.format-words{ display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; }
+.format-words span{
+  font-size: clamp(34px, 5.6vw, 82px); font-weight: 900; letter-spacing: -.05em; line-height: 1;
+}
+.format-words span:nth-child(odd){ color: #fff; }
+.format-words span:nth-child(even){ color: transparent; -webkit-text-stroke: 1.5px rgba(244, 241, 234, .62); }
+.format-note{ font-size: 14.5px; line-height: 1.85; color: rgba(244, 241, 234, .72); }
+.format-note b{ color: var(--lime); font-weight: 600; }
+
+/* Note */
+.note{
+  margin-top: clamp(20px, 2.6vw, 28px);
+  border-left: 3px solid var(--coral);
+  background: rgba(255, 107, 74, .08);
+  padding: 16px 20px; border-radius: 0 14px 14px 0;
+  font-size: 14.5px; line-height: 1.8; color: var(--ink-2);
+}
+.note b{ color: var(--ink); font-weight: 700; }
+
+/* Bento */
+.bento{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 16px); margin-top: clamp(28px, 4vw, 44px); }
+.bento .card{ position: relative; overflow: hidden; }
+.bento .card:hover::after{ transform: scaleX(1); }
+.bento .card::after{ content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--coral); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+.bento .num{ font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; color: var(--ink-3); }
+.bento .card h3{ margin-top: 10px; }
+.bento .card p{ margin-top: 7px; }
+
+/* Privacy */
+.privacy-card{
+  position: relative; overflow: hidden;
+  margin-top: clamp(28px, 4vw, 44px);
+  background: var(--dark); color: var(--paper);
+  border-radius: clamp(20px, 2.4vw, 30px);
+  padding: clamp(28px, 4.4vw, 60px);
+}
+.privacy-card::before{
+  content: ""; position: absolute; right: -160px; bottom: -200px; width: 480px; height: 480px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 107, 74, .35), transparent 65%); pointer-events: none;
+}
+.privacy-inner{ position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+.privacy-card h3{ font-size: clamp(28px, 3.8vw, 52px); font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
+.privacy-card h3 em{ font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--coral); }
+.privacy-card p{ margin-top: 16px; color: rgba(244, 241, 234, .74); font-size: 15.5px; line-height: 1.9; max-width: 34em; }
+.privacy-list{ border-top: 1px solid rgba(244, 241, 234, .18); }
+.privacy-list li{ display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(244, 241, 234, .16); align-items: baseline; }
+.privacy-list dt{ font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(244, 241, 234, .5); }
+.privacy-list dd{ margin: 0; font-size: 14.5px; line-height: 1.75; color: rgba(244, 241, 234, .88); }
+.privacy-list dd b{ color: var(--lime); font-weight: 600; }
+
+/* Gallery */
+.gallery{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 16px); margin-top: clamp(28px, 4vw, 44px); }
+.gallery button{
+  appearance: none; border: 1px solid var(--line); background: #0e0f13; padding: 0; margin: 0;
+  border-radius: 16px; overflow: hidden; cursor: zoom-in; display: block; width: 100%; text-align: left;
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.gallery button:hover{ transform: translateY(-4px); box-shadow: 0 20px 40px rgba(19, 18, 16, .16); }
+.gallery img{ width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform .8s var(--ease); }
+.gallery button:hover img{ transform: scale(1.04); }
+.gallery .cap{ display: flex; gap: 8px; padding: 11px 14px; font-family: var(--mono); font-size: 11px; color: var(--ink-2); background: var(--paper); border-top: 1px solid var(--line); }
+.gallery .cap b{ color: var(--coral-deep); font-weight: 600; }
+
+/* Next work */
+.next-wrap{ padding: 0 0 clamp(56px, 7vw, 96px); }
+.next-work{
+  display: flex; align-items: center; gap: clamp(16px, 3vw, 36px);
+  background:
+    radial-gradient(70% 100% at 100% 0%, rgba(55, 214, 176, .35), transparent 55%),
+    linear-gradient(150deg, #1a2760 0%, #3048a3 55%, #5a76d6 100%);
+  color: #fff; border-radius: clamp(20px, 2.4vw, 30px);
+  padding: clamp(24px, 3.6vw, 46px);
+  transition: transform .6s var(--ease), box-shadow .6s var(--ease);
+}
+.next-work:hover{ transform: translateY(-4px); box-shadow: 0 26px 54px rgba(26, 39, 96, .3); }
+.next-copy{ min-width: 0; }
+.next-kicker{ font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
+.next-title{ margin-top: 10px; font-size: clamp(26px, 3.6vw, 50px); font-weight: 900; letter-spacing: -.045em; line-height: 1.08; }
+.next-desc{ margin-top: 10px; color: rgba(255, 255, 255, .75); font-size: 14.5px; line-height: 1.8; max-width: 34em; }
+.next-arrow{ margin-left: auto; font-size: clamp(30px, 4vw, 52px); flex: none; transition: transform .5s var(--ease); }
+.next-work:hover .next-arrow{ transform: translateX(8px); }
+.next-icon{ width: clamp(56px, 6vw, 84px); border-radius: 22%; flex: none; box-shadow: 0 16px 32px rgba(0, 0, 0, .3); }
+
+/* Footer */
+.footer{ padding: 0 0 34px; }
+.footer-inner{
+  display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; justify-content: space-between;
+  padding-top: 22px; border-top: 1px solid var(--line);
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em; color: var(--ink-3);
+}
+.footer-inner a{ color: var(--ink); transition: color .3s; }
+.footer-inner a:hover{ color: var(--coral-deep); }
+
+/* Lightbox */
+.lightbox{
+  border: 0; padding: 0; background: transparent; max-width: none; max-height: none;
+  width: 100vw; height: 100vh; margin: 0;
+}
+.lightbox::backdrop{ background: rgba(8, 8, 10, .88); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.lb-inner{ width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(16px, 4vw, 48px); gap: 14px; }
+.lb-inner img{ max-width: min(1200px, 100%); max-height: 78vh; width: auto; height: auto; border-radius: 12px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); border: 1px solid rgba(255, 255, 255, .14); }
+.lb-bar{ width: min(1200px, 100%); display: flex; align-items: center; justify-content: space-between; gap: 16px; color: rgba(244, 241, 234, .8); font-family: var(--mono); font-size: 12px; }
+.lb-btns{ display: flex; gap: 8px; }
+.lb-btns button{
+  appearance: none; background: rgba(255, 255, 255, .1); color: #fff; border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px; padding: 7px 14px; font-size: 12px; cursor: pointer; font-family: var(--mono);
+  transition: background .25s;
+}
+.lb-btns button:hover{ background: rgba(255, 255, 255, .22); }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1060px){
+  .hero-grid{ grid-template-columns: 1fr; gap: 36px; }
+  .hero-visual{ max-width: 720px; }
+  .hero-meta{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-meta li:nth-child(3){ padding-left: 0; border-left: 0; }
+  .hero-meta li:nth-child(n+3){ border-top: 1px solid rgba(244, 241, 234, .14); }
+  .cards, .cards--4, .bento{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .format-band{ grid-template-columns: 1fr; }
+  .privacy-inner{ grid-template-columns: 1fr; }
+  .gallery{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px){
+  .nav-links{ display: none; }
+  .nav-inner{ height: 58px; }
+  .nav-ext{ padding: 7px 12px; font-size: 12px; }
+  .shots-2{ grid-template-columns: 1fr; }
+  .sec-note{ margin-left: 0; width: 100%; }
+  .shot-float{ width: 58%; left: -6px; border-width: 3px; }
+  .cards, .cards--4, .bento{ grid-template-columns: 1fr; }
+  .gallery{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .next-icon{ display: none; }
+  .privacy-list li{ grid-template-columns: 1fr; gap: 4px; }
+}
+@media (max-width: 480px){
+  .hero-meta{ grid-template-columns: 1fr 1fr; }
+  .hero-meta li{ padding: 14px 12px 16px 0; }
+  .hero-meta li + li{ padding-left: 12px; }
+  .hero-meta li:nth-child(2){ border-left: 1px solid rgba(244, 241, 234, .14); }
+  .hero-meta li:nth-child(3){ border-left: 0; padding-left: 0; }
+  .gallery .cap{ font-size: 10px; padding: 9px 10px; }
+  .format-words{ gap: 6px 12px; }
+}
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *, *::before, *::after{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .js [data-reveal]{ opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 导航 ============ -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="nav-brand">
+      <a class="nav-back" href="../index.html">← onlywsx</a>
+      <span class="nav-slash">/</span>
+      <a class="nav-proj" href="#top"><img src="../assets/img/onlyplayer/icon.png" alt="" width="20" height="20">OnlyPlayer</a>
+    </div>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#cast">投屏</a>
+      <a href="#formats">格式</a>
+      <a href="#subtitles">字幕与声音</a>
+      <a href="#details">细节</a>
+      <a href="#privacy">隐私</a>
+      <a href="#gallery">图集</a>
+    </nav>
+    <a class="nav-ext" href="https://onlywsx.github.io/onlyplayer-site/" target="_blank" rel="noopener">产品官网 ↗</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ Hero ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="crumbs"><span class="w">W.01</span><span>macOS App</span><span>·</span><span>Swift · FFmpeg</span></div>
+        <div class="lockup">
+          <img src="../assets/img/onlyplayer/icon.png" alt="OnlyPlayer 应用图标" width="92" height="92">
+          <h1>OnlyPlayer</h1>
+        </div>
+        <p class="tagline">什么都能播，<br>一键投到<em>电视</em>。</p>
+        <p class="hero-lede">
+          为 macOS 打造的本地视频播放器。打开手里的 MKV、AVI、TS 不用预先转码；把画面一键送到房间里的电视，而 Mac 留在你手里当遥控器。
+        </p>
+        <ul class="chips">
+          <li>macOS 14+</li><li>原生 Swift</li><li>H.264 / H.265 硬解</li><li>零数据采集</li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn--coral" href="https://onlywsx.github.io/onlyplayer-site/" target="_blank" rel="noopener">访问产品官网 <span>↗</span></a>
+          <a class="btn btn--ghost-dark" href="#cast">查看功能 <span>↓</span></a>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-reveal>
+        <span class="badge-os">macOS 14+</span>
+        <figure class="shot-main">
+          <img src="../assets/img/onlyplayer/playing.jpg" alt="OnlyPlayer 播放 1080p 视频的真实窗口截图，底部显示进度条与音量控制" width="1600" height="900">
+        </figure>
+        <figure class="shot-float">
+          <img src="../assets/img/onlyplayer/castpanel.jpg" alt="OnlyPlayer 投屏菜单：列出 AirPlay 与局域网设备" width="1600" height="900">
+        </figure>
+      </div>
+    </div>
+
+    <ul class="wrap hero-meta" aria-label="产品概览">
+      <li><span class="k">Platform</span><span class="v">macOS 14 或更高</span></li>
+      <li><span class="k">Engine</span><span class="v">内置 FFmpeg（LGPL）</span></li>
+      <li><span class="k">Languages</span><span class="v">13 种界面语言</span></li>
+      <li><span class="k">Privacy</span><span class="v">不收集任何数据</span></li>
+    </ul>
+  </section>
+
+  <!-- ============ 01 投屏 ============ -->
+  <section class="section" id="cast">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">01</span>
+        <h2 class="sec-title">投屏</h2>
+        <span class="sec-en">Cast</span>
+        <span class="sec-note">DLNA · Chromecast · Google TV · Roku · AirPlay</span>
+      </header>
+      <p class="sec-lead" data-reveal>Mac 留在手里，<br>画面交给大屏。</p>
+      <p class="sec-body" data-reveal>
+        点一下投屏按钮，选择同一网络下的设备。DLNA/UPnP、Chromecast、Google TV、Roku 会被自动发现，AirPlay 由 macOS 直接提供——不用配对，不用登录，也没有账号要注册。
+      </p>
+
+      <div class="cards" data-reveal>
+        <div class="card">
+          <span class="k">Local stream</span>
+          <h3>电视直接从 Mac 拉流</h3>
+          <p>投本地文件时，电视直接从你的 Mac 拉取局域网串流。不上传、不经第三方服务器，数据不出你家客厅的网络。</p>
+        </div>
+        <div class="card">
+          <span class="k">Stay in control</span>
+          <h3>暂停、拖动都在 Mac 上</h3>
+          <p>切音轨、挑下一集、调整进度都不用离开桌面窗口。停止投屏，本地播放从原来的位置接着走。</p>
+        </div>
+        <div class="card">
+          <span class="k">Receiver</span>
+          <h3>手机也能投到这台 Mac</h3>
+          <p>内置 DLNA 接收端：App 运行时本机会被发现为一台标准 MediaRenderer（可在设置关闭），手机推过来的地址直接用播放内核播放。</p>
+        </div>
+      </div>
+
+      <div class="shots-2" data-reveal>
+        <div>
+          <figure><img src="../assets/img/onlyplayer/castpanel.jpg" alt="投屏设备选择菜单" data-zoom="投屏设备选择菜单：AirPlay 与局域网设备" width="1600" height="900"></figure>
+          <p class="figcap"><b>01</b> 设备选择：AirPlay 与局域网设备自动分组</p>
+        </div>
+        <div>
+          <figure><img src="../assets/img/onlyplayer/cast.jpg" alt="投屏进行中，Mac 窗口显示正在投屏到电视" data-zoom="投屏进行中：画面在电视上，控制留在 Mac" width="1600" height="900"></figure>
+          <p class="figcap"><b>02</b> 投屏进行中：画面在电视上，控制留在 Mac</p>
+        </div>
+      </div>
+
+      <p class="note" data-reveal>
+        <b>关于付费：</b>AirPlay 免费；DLNA / Chromecast / Roku 等第三方投屏为一次性买断解锁，决定之前可以先试用 3 次、每次 10 分钟。价格以 App 内显示为准。
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 02 格式 ============ -->
+  <section class="section" id="formats">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">02</span>
+        <h2 class="sec-title">格式</h2>
+        <span class="sec-en">Formats</span>
+        <span class="sec-note">No transcode · Just open</span>
+      </header>
+      <p class="sec-lead" data-reveal>不用转码的格式，<br>直接双击打开。</p>
+      <p class="sec-body" data-reveal>
+        内置 FFmpeg 之后，其他播放器摇头的容器在这里都能直接打开。也可以粘贴一个直接的视频地址或 <span class="inline-code">.m3u8</span> 播放列表，在同一个窗口里播放。
+      </p>
+
+      <div class="format-band" data-reveal>
+        <div class="format-words" aria-label="支持的格式">
+          <span>MKV</span><span>AVI</span><span>TS</span><span>M2TS</span><span>WEBM</span><span>MOV</span>
+        </div>
+        <p class="format-note">
+          <b>H.264 / H.265</b> 走硬件解码；<b>AV1</b> 自动转换一次并缓存到本机，下次直接打开。在线 http / https 流与 .m3u8 播放列表同样支持。
+        </p>
+      </div>
+
+      <div class="cards" data-reveal>
+        <div class="card">
+          <span class="k">Built-in engine</span>
+          <h3>FFmpeg 内置，不装插件</h3>
+          <p>使用 LGPL 版 FFmpeg，随 App 一起分发。不需要额外下载解码器，也不依赖系统装没装扩展。</p>
+        </div>
+        <div class="card">
+          <span class="k">Hardware decode</span>
+          <h3>能硬解的就交给芯片</h3>
+          <p>H.264、H.265 使用硬件解码器，降低风扇与电量消耗；AV1 转码产物本地缓存复用。</p>
+        </div>
+        <div class="card">
+          <span class="k">Everyday files</span>
+          <h3>顺手处理常见素材</h3>
+          <p>MP4、MOV、MKV、AVI、TS、M2TS、WEBM 日常见到的格式开箱即用，拖进窗口或从访达双击都可以。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 字幕与声音 ============ -->
+  <section class="section" id="subtitles">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">03</span>
+        <h2 class="sec-title">字幕与声音</h2>
+        <span class="sec-en">Subtitles &amp; Audio</span>
+        <span class="sec-note">SRT · ASS · SSA · VTT · LRC</span>
+      </header>
+      <p class="sec-lead" data-reveal>字幕、歌词、音轨，<br>都在它该在的位置。</p>
+      <p class="sec-body" data-reveal>
+        同目录下的同名字幕会被自动发现，也可以直接搜索在线字幕或手动指定任意文件。ASS 的描边、定位和特效按原作者写的样子渲染，而不是被拍平成一行白字。
+      </p>
+
+      <div class="shots-1" data-reveal>
+        <figure><img src="../assets/img/onlyplayer/04-split-landscape.jpg" alt="OnlyPlayer 在线字幕搜索界面" data-zoom="在线字幕搜索：输入片名即可选择并载入" width="1600" height="1000"></figure>
+        <p class="figcap"><b>01</b> 在线字幕搜索：按片名搜索，也可以手动指定字幕文件</p>
+      </div>
+
+      <div class="cards cards--4" data-reveal>
+        <div class="card">
+          <span class="k">Sidecar</span>
+          <h3>同名字幕自动加载</h3>
+          <p>字幕文件与视频同名、放在同一目录，打开视频就会自动带上。支持 SRT、ASS、SSA 与 VTT。</p>
+        </div>
+        <div class="card">
+          <span class="k">ASS styling</span>
+          <h3>ASS 特效原样渲染</h3>
+          <p>描边、定位、动画与字体样式按字幕作者的设计呈现，不丢效果。</p>
+        </div>
+        <div class="card">
+          <span class="k">Online search</span>
+          <h3>在线搜索字幕</h3>
+          <p>不用自己到处找字幕文件：在播放器里搜索片名、挑一条结果直接载入。</p>
+        </div>
+        <div class="card">
+          <span class="k">Lyrics</span>
+          <h3>歌词与音频播放</h3>
+          <p>纯音频条目会显示滚动 LRC 歌词，视频旁的同名 .lrc 以浮层呈现；支持内嵌歌词与逐字高亮。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 细节 ============ -->
+  <section class="section" id="details">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">04</span>
+        <h2 class="sec-title">细节</h2>
+        <span class="sec-en">Details</span>
+        <span class="sec-note">Small things, done properly</span>
+      </header>
+      <p class="sec-lead" data-reveal>用久了才会注意到的，<br>小地方。</p>
+
+      <div class="bento" data-reveal>
+        <div class="card"><span class="num">D.01</span><h3>画中画</h3><p>把视频浮在其他窗口上方，最小可缩到 240×135，比例保持不变。</p></div>
+        <div class="card"><span class="num">D.02</span><h3>断点续播</h3><p>每个文件的播放位置单独记住，关掉电脑第二天回来接着看。</p></div>
+        <div class="card"><span class="num">D.03</span><h3>文件夹即队列</h3><p>把整个文件夹拖进来就变成播放队列，按自然顺序排序；支持重复播放、单曲循环与随机播放。</p></div>
+        <div class="card"><span class="num">D.04</span><h3>速度与音画同步</h3><p>0.25× 到 4× 变速并保持音高；音频延迟滑杆可以修掉声音对不上的老片源。</p></div>
+        <div class="card"><span class="num">D.05</span><h3>屏幕保持常亮</h3><p>播放时阻止屏幕和系统休眠，暂停的那一刻恢复，不浪费电。</p></div>
+        <div class="card"><span class="num">D.06</span><h3>媒体信息检查器</h3><p>按 ⌘I 查看当前文件的编码、分辨率、帧率、码率、HDR 以及音轨与字幕轨信息。</p></div>
+        <div class="card"><span class="num">D.07</span><h3>窗口快捷键</h3><p>双击进入全屏，⌘0 到 ⌘3 快速切换窗口尺寸；无标题栏的播放窗口把空间留给画面。</p></div>
+        <div class="card"><span class="num">D.08</span><h3>13 种界面语言</h3><p>简体中文、繁體中文、English、日本語、한국어、Español、Français、Deutsch、Русский、Italiano、Português、ไทย、Tiếng Việt。</p></div>
+        <div class="card"><span class="num">D.09</span><h3>音频也能播</h3><p>MP3、M4A、FLAC、OGG 等纯音频文件同样可以打开，配封面与可滚动的歌词面板。</p></div>
+      </div>
+
+      <div class="shots-2" data-reveal style="margin-top: clamp(24px, 3.4vw, 40px);">
+        <div>
+          <figure><img src="../assets/img/onlyplayer/queue.jpg" alt="OnlyPlayer 播放队列面板截图" data-zoom="播放队列：整季排队，自动连播" width="1600" height="900"></figure>
+          <p class="figcap"><b>02</b> 播放队列：整季排队，自动连播</p>
+        </div>
+        <div>
+          <figure><img src="../assets/img/onlyplayer/03-device-top.jpg" alt="OnlyPlayer 在 Mac 上的播放队列宣传图" data-zoom="在 Mac 上的播放队列与字幕" width="1600" height="1000"></figure>
+          <p class="figcap"><b>03</b> 字幕与队列同屏，播放控制都在底部</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 隐私与边界 ============ -->
+  <section class="section" id="privacy">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">05</span>
+        <h2 class="sec-title">隐私与边界</h2>
+        <span class="sec-en">Privacy &amp; Boundaries</span>
+      </header>
+
+      <div class="privacy-card" data-reveal>
+        <div class="privacy-inner">
+          <div>
+            <h3>不收集任何数据。<br><em>一直如此。</em></h3>
+            <p>
+              没有账号系统，没有广告，也没有统计、崩溃上报或追踪 SDK。唯一的网络请求都由你主动发起：在线字幕、你粘贴的播放地址，以及局域网投屏。
+            </p>
+          </div>
+          <ul class="privacy-list">
+            <li>
+              <dt>数据</dt>
+              <dd><b>不收集、不共享。</b>播放记录、设置与字幕缓存都只存在你的 Mac 上。</dd>
+            </li>
+            <li>
+              <dt>内容</dt>
+              <dd><b>不提供任何内容。</b>OnlyPlayer 不自带频道、流地址或推荐源；你播放的一切，都是你自己打开的文件或粘贴的地址。</dd>
+            </li>
+            <li>
+              <dt>合规</dt>
+              <dd>请只播放你有权访问的内容，并遵守当地法律与来源站点的条款。</dd>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 图集 ============ -->
+  <section class="section" id="gallery">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">06</span>
+        <h2 class="sec-title">图集</h2>
+        <span class="sec-en">Gallery</span>
+        <span class="sec-note">真实窗口截图 · 点击放大</span>
+      </header>
+
+      <div class="gallery" data-reveal>
+        <button type="button" data-gallery="0"><img src="../assets/img/onlyplayer/playing.jpg" alt="OnlyPlayer 播放画面"><span class="cap"><b>01</b><span>播放画面与底部控制条</span></span></button>
+        <button type="button" data-gallery="1"><img src="../assets/img/onlyplayer/castpanel.jpg" alt="投屏设备选择菜单"><span class="cap"><b>02</b><span>投屏设备选择</span></span></button>
+        <button type="button" data-gallery="2"><img src="../assets/img/onlyplayer/cast.jpg" alt="正在投屏到电视"><span class="cap"><b>03</b><span>投屏进行中</span></span></button>
+        <button type="button" data-gallery="3"><img src="../assets/img/onlyplayer/queue.jpg" alt="播放队列面板"><span class="cap"><b>04</b><span>播放队列</span></span></button>
+        <button type="button" data-gallery="4"><img src="../assets/img/onlyplayer/01-hero.jpg" alt="OnlyPlayer 宣传图：什么都能播"><span class="cap"><b>05</b><span>什么都能播</span></span></button>
+        <button type="button" data-gallery="5"><img src="../assets/img/onlyplayer/02-split-landscape.jpg" alt="OnlyPlayer 宣传图：一键投到电视"><span class="cap"><b>06</b><span>一键投到大屏电视</span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 下一个作品 ============ -->
+  <div class="next-wrap">
+    <div class="wrap">
+      <a class="next-work" href="m3u8-downloader.html" data-reveal>
+        <img class="next-icon" src="../assets/img/m3u8/icon.png" alt="M3U8 Downloader 图标" width="84" height="84">
+        <div class="next-copy">
+          <p class="next-kicker">下一个作品 · W.02 · Android App</p>
+          <p class="next-title">M3U8 Downloader</p>
+          <p class="next-desc">网页里的 HLS 流，抓出来，存进手机。分片续传、合并 MP4、离线播放与 DLNA 投屏。</p>
+        </div>
+        <span class="next-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a href="../index.html">← 返回作品集</a>
+    <span>onlywsx © 2026 · OnlyPlayer</span>
+    <a href="https://onlywsx.github.io/onlyplayer-site/" target="_blank" rel="noopener">产品官网 ↗</a>
+  </div>
+</footer>
+
+<!-- ============ 灯箱 ============ -->
+<dialog class="lightbox" id="lightbox" aria-label="图片预览">
+  <div class="lb-inner">
+    <img id="lb-img" src="../assets/img/onlyplayer/01-hero.jpg" alt="">
+    <div class="lb-bar">
+      <span id="lb-cap"></span>
+      <div class="lb-btns">
+        <button type="button" id="lb-prev">← 上一张</button>
+        <button type="button" id="lb-next">下一张 →</button>
+        <button type="button" id="lb-close">关闭 ✕</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 滚动入场 */
+  var items = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+  }
+
+  /* 导航高亮当前分区 */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  /* 灯箱 */
+  var dialog = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-cap');
+  var shots = Array.prototype.slice.call(document.querySelectorAll('.gallery button')).map(function (btn) {
+    var img = btn.querySelector('img');
+    var cap = btn.querySelector('.cap').textContent.replace(/\s+/g, ' ').trim();
+    return { src: img.getAttribute('src'), alt: img.getAttribute('alt'), cap: cap };
+  });
+  var idx = 0;
+
+  function render(i) {
+    if (!shots.length) return;
+    idx = (i + shots.length) % shots.length;
+    lbImg.src = shots[idx].src;
+    lbImg.alt = shots[idx].alt;
+    lbCap.textContent = shots[idx].cap;
+  }
+  function open(i) {
+    render(i);
+    if (dialog.showModal) { dialog.showModal(); } else { dialog.setAttribute('open', ''); }
+  }
+  function close() {
+    if (dialog.close) { dialog.close(); } else { dialog.removeAttribute('open'); }
+  }
+
+  document.querySelectorAll('.gallery button').forEach(function (btn, i) {
+    btn.addEventListener('click', function () { open(i); });
+  });
+  document.querySelectorAll('[data-zoom]').forEach(function (img) {
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', function () {
+      shots.push({ src: img.getAttribute('src'), alt: img.getAttribute('alt'), cap: img.getAttribute('data-zoom') || img.getAttribute('alt') });
+      open(shots.length - 1);
+    });
+  });
+  document.getElementById('lb-prev').addEventListener('click', function () { render(idx - 1); });
+  document.getElementById('lb-next').addEventListener('click', function () { render(idx + 1); });
+  document.getElementById('lb-close').addEventListener('click', close);
+  dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!dialog.hasAttribute('open')) return;
+    if (e.key === 'ArrowLeft') render(idx - 1);
+    if (e.key === 'ArrowRight') render(idx + 1);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3U8 Downloader — Android HLS 流下载与离线播放 | onlywsx</title>
+<meta name="description" content="M3U8 Downloader 是 onlywsx 为 Android 打造的内置浏览器工具：自动嗅探 M3U8 / HLS 流，选择清晰度下载，分片级续传、自动重试并合并为 MP4；支持离线播放、DLNA 投屏与广告拦截，无账号、无广告、不收集数据。">
+<meta name="theme-color" content="#131b3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237ec8e3'/%3E%3Cpath d='M18 20l26 12-26 12z' fill='%23f58220'/%3E%3Cpath d='M30 24h6v10h5l-8 10-8-10h5z' fill='%23fff'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Instrument+Serif:ital@0;1&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+/* ============================================================
+   Tokens
+   ============================================================ */
+:root{
+  color-scheme: light;
+  --paper: #f4f1ea;
+  --paper-2: #ebe6da;
+  --ink: #131210;
+  --ink-2: #56524a;
+  --ink-3: #8b867b;
+  --line: rgba(19,18,16,.14);
+  --line-2: rgba(19,18,16,.3);
+  --accent: #2f9be0;
+  --accent-deep: #1e6fc0;
+  --mint: #2ed3a6;
+  --amber: #f58220;
+  --dark: #101836;
+  --dark-2: #17224f;
+
+  --serif: "Instrument Serif", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --gutter: clamp(20px, 4.4vw, 64px);
+  --maxw: 1280px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+*, *::before, *::after{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 78px; }
+body{
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; line-height: 1.7;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img{ max-width: 100%; height: auto; display: block; }
+a{ color: inherit; text-decoration: none; }
+h1, h2, h3, h4, p, ul, ol, figure, blockquote{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+::selection{ background: var(--accent); color: #fff; }
+:focus-visible{ outline: 2px solid var(--accent-deep); outline-offset: 3px; border-radius: 4px; }
+
+.wrap{ width: 100%; max-width: calc(var(--maxw) + var(--gutter) * 2); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.mono{ font-family: var(--mono); }
+
+.js [data-reveal]{ opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.js [data-reveal].is-in{ opacity: 1; transform: none; }
+
+/* ============================================================
+   Nav
+   ============================================================ */
+.nav{
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(244, 241, 234, .86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner{ height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.nav-brand{ display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+.nav-back{ display: inline-flex; align-items: center; gap: 6px; transition: color .25s; }
+.nav-back:hover{ color: var(--accent-deep); }
+.nav-slash{ color: var(--line-2); font-weight: 400; }
+.nav-proj{ display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-weight: 500; }
+.nav-proj img{ width: 20px; height: 20px; border-radius: 6px; }
+.nav-links{ display: flex; gap: clamp(12px, 2.2vw, 28px); font-size: 13.5px; font-weight: 500; }
+.nav-links a{ position: relative; padding: 6px 0; transition: color .25s; white-space: nowrap; }
+.nav-links a::after{ content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1.5px; background: var(--accent-deep); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+.nav-links a:hover, .nav-links a.is-active{ color: var(--accent-deep); }
+.nav-links a:hover::after, .nav-links a.is-active::after{ transform: scaleX(1); }
+.nav-ext{
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  border: 1px solid var(--ink); border-radius: 999px; padding: 8px 15px;
+  font-size: 12.5px; font-weight: 600; line-height: 1;
+  transition: background .3s, color .3s, border-color .3s, transform .3s var(--ease);
+}
+.nav-ext:hover{ background: var(--ink); color: var(--paper); transform: translateY(-1px); }
+
+/* ============================================================
+   Hero (dark navy)
+   ============================================================ */
+.hero{
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 88% 6%, rgba(46, 211, 166, .24), transparent 60%),
+    radial-gradient(55% 55% at 0% 95%, rgba(126, 200, 227, .26), transparent 62%),
+    linear-gradient(160deg, #111a3d 0%, #1b2a66 55%, #283f8f 100%);
+  color: var(--paper);
+  padding: clamp(44px, 6vw, 84px) 0 0;
+}
+.hero::before{
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(rgba(255, 255, 255, .11) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(80% 70% at 50% 30%, #000, transparent 85%);
+  mask-image: radial-gradient(80% 70% at 50% 30%, #000, transparent 85%);
+}
+.hero-grid{
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  gap: clamp(28px, 4.4vw, 64px); align-items: center;
+}
+.crumbs{
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(244, 241, 234, .62);
+}
+.crumbs .w{ color: #06131a; background: var(--mint); padding: 3px 9px; border-radius: 999px; font-weight: 700; letter-spacing: .06em; }
+.lockup{ display: flex; align-items: center; gap: clamp(14px, 1.8vw, 20px); margin-top: clamp(20px, 2.6vw, 30px); }
+.lockup img{ width: clamp(56px, 5.6vw, 82px); height: auto; border-radius: 22%; box-shadow: 0 18px 36px rgba(0, 0, 0, .4); flex: none; }
+.lockup h1{ font-size: clamp(31px, 4.8vw, 66px); font-weight: 900; letter-spacing: -.055em; line-height: 1.02; color: #fff; }
+.tagline{
+  margin-top: clamp(20px, 2.6vw, 30px);
+  font-size: clamp(26px, 3.4vw, 46px); font-weight: 900; letter-spacing: -.04em; line-height: 1.24;
+}
+.tagline em{ font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--mint); letter-spacing: -.01em; }
+.hero-lede{ margin-top: 16px; max-width: 31em; color: rgba(244, 241, 234, .76); font-size: clamp(15px, 1.2vw, 16.5px); line-height: 1.9; }
+.chips{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.chips li{
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.4;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, .24); color: rgba(244, 241, 234, .88);
+  background: rgba(255, 255, 255, .05);
+}
+.actions{ display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn{
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 13px 24px; border-radius: 999px; font-size: 15px; font-weight: 600; line-height: 1.2;
+  border: 1px solid rgba(244, 241, 234, .4);
+  transition: background .3s, color .3s, border-color .3s, transform .35s var(--ease);
+}
+.btn span{ display: inline-block; transition: transform .35s var(--ease); }
+.btn--mint{ background: var(--mint); border-color: var(--mint); color: #052019; }
+.btn--mint:hover{ background: #fff; border-color: #fff; transform: translateY(-2px); }
+.btn--ghost-dark:hover{ background: rgba(244, 241, 234, .12); transform: translateY(-2px); }
+.btn:hover span{ transform: translateX(3px); }
+
+.hero-visual{ position: relative; display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 1.4vw, 16px); padding-bottom: clamp(20px, 3.4vw, 40px); }
+.phone{
+  border-radius: 18px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: 0 34px 70px rgba(4, 9, 34, .6);
+  transition: transform .9s var(--ease);
+}
+.phone img{ width: 100%; height: auto; display: block; }
+.phone--a{ width: 46%; transform: rotate(-2.2deg) translateY(10px); }
+.phone--b{ width: 42%; transform: rotate(2deg); margin-top: 34px; }
+.hero-visual:hover .phone--a{ transform: rotate(-1deg) translateY(2px); }
+.hero-visual:hover .phone--b{ transform: rotate(.6deg) translateY(-8px); }
+.badge-os{
+  position: absolute; left: 4%; bottom: 4%;
+  background: var(--amber); color: #1d0e03;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  padding: 7px 12px; border-radius: 999px; transform: rotate(-2deg);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .35);
+}
+.hero-meta{
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(30px, 4.4vw, 52px);
+  border-top: 1px solid rgba(244, 241, 234, .18);
+}
+.hero-meta li{ padding: 20px 22px 24px 0; }
+.hero-meta li + li{ padding-left: 22px; border-left: 1px solid rgba(244, 241, 234, .16); }
+.hero-meta .k{ display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(244, 241, 234, .5); }
+.hero-meta .v{ display: block; margin-top: 6px; font-size: clamp(14px, 1.3vw, 16.5px); font-weight: 600; color: var(--paper); }
+
+/* ============================================================
+   Sections
+   ============================================================ */
+.section{ padding: clamp(64px, 8.4vw, 116px) 0; }
+.section + .section{ border-top: 1px solid var(--line); }
+.sec-head{
+  display: flex; align-items: baseline; gap: clamp(12px, 2vw, 22px); flex-wrap: wrap;
+  padding-top: 18px; border-top: 1.5px solid var(--ink);
+}
+.sec-num{ font-family: var(--serif); font-style: italic; font-size: clamp(20px, 2.4vw, 30px); color: var(--accent-deep); line-height: 1; }
+.sec-title{ font-size: clamp(28px, 4vw, 54px); font-weight: 900; letter-spacing: -.045em; line-height: 1.08; }
+.sec-en{ font-family: var(--mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.sec-note{ margin-left: auto; font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; color: var(--ink-2); }
+.sec-lead{
+  margin-top: clamp(22px, 3vw, 34px);
+  font-size: clamp(19px, 2.3vw, 30px); font-weight: 700; letter-spacing: -.025em; line-height: 1.45;
+  max-width: 22em;
+}
+.sec-body{ margin-top: 16px; max-width: 46em; color: var(--ink-2); font-size: 15.5px; line-height: 1.9; }
+.inline-code{ font-family: var(--mono); font-size: .88em; background: rgba(19, 18, 16, .07); padding: 1px 6px; border-radius: 5px; }
+
+/* Cards */
+.cards{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 16px); margin-top: clamp(28px, 4vw, 44px); }
+.cards--4{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cards--2{ grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+.card{
+  background: rgba(255, 255, 255, .46);
+  border: 1px solid var(--line);
+  border-radius: 20px; padding: clamp(20px, 2.2vw, 28px);
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease), background .3s;
+}
+.card:hover{ transform: translateY(-4px); background: rgba(255, 255, 255, .72); box-shadow: 0 18px 36px rgba(19, 18, 16, .08); }
+.card .k{ font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-deep); }
+.card h3{ margin-top: 12px; font-size: clamp(17px, 1.6vw, 20px); font-weight: 700; letter-spacing: -.02em; line-height: 1.35; }
+.card p{ margin-top: 8px; color: var(--ink-2); font-size: 14.5px; line-height: 1.8; }
+
+/* Shots */
+.shots-2{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); margin-top: clamp(28px, 4vw, 44px); }
+.shots-2 figure{
+  border-radius: 18px; overflow: hidden; border: 1px solid var(--line);
+  background: #14204c; box-shadow: 0 24px 50px rgba(19, 18, 16, .14);
+}
+.shots-2 img{ width: 100%; cursor: zoom-in; transition: transform .8s var(--ease); }
+.shots-2 figure:hover img{ transform: scale(1.02); }
+.shots-2--portrait figure{ max-width: 400px; margin: 0 auto; background: #14204c; }
+.figcap{
+  display: flex; gap: 10px; align-items: baseline;
+  margin-top: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: .02em;
+}
+.figcap b{ color: var(--accent-deep); font-weight: 600; }
+
+/* Split: 左图右卡片 */
+.split{ display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(24px, 4vw, 56px); align-items: center; margin-top: clamp(28px, 4vw, 44px); }
+.split .poster{ border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 50px rgba(19, 18, 16, .14); max-width: 360px; width: 100%; justify-self: center; }
+.split .poster img{ width: 100%; cursor: zoom-in; }
+
+/* Format band */
+.format-band{
+  margin-top: clamp(28px, 4vw, 44px);
+  background:
+    radial-gradient(80% 100% at 100% 0%, rgba(46, 211, 166, .28), transparent 55%),
+    linear-gradient(160deg, #111a3d 0%, #1b2a66 60%, #283f8f 100%);
+  color: var(--paper); border-radius: clamp(20px, 2.4vw, 30px);
+  padding: clamp(26px, 4vw, 54px);
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(20px, 3vw, 48px); align-items: center;
+}
+.flow{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.flow span{
+  font-size: clamp(22px, 3.2vw, 46px); font-weight: 900; letter-spacing: -.045em; line-height: 1.1;
+}
+.flow span:nth-child(1){ color: #fff; }
+.flow span:nth-child(3){ color: var(--mint); }
+.flow span:nth-child(5){ color: var(--amber); }
+.flow i{ font-style: normal; font-family: var(--mono); font-size: clamp(14px, 1.6vw, 22px); color: rgba(244, 241, 234, .5); }
+.format-note{ font-size: 14.5px; line-height: 1.85; color: rgba(244, 241, 234, .76); }
+.format-note b{ color: var(--mint); font-weight: 600; }
+
+/* Spec list */
+.spec-list{ border-top: 1.5px solid var(--ink); margin-top: clamp(28px, 4vw, 44px); }
+.spec-list li{
+  display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: clamp(12px, 2vw, 32px);
+  padding: 18px 0; border-bottom: 1px solid var(--line); align-items: baseline;
+}
+.spec-list dt{ font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.spec-list dd{ margin: 0; font-size: 15.5px; line-height: 1.7; font-weight: 500; }
+.spec-list dd span{ color: var(--ink-3); font-weight: 400; padding: 0 4px; }
+
+/* Privacy */
+.privacy-card{
+  position: relative; overflow: hidden;
+  margin-top: clamp(28px, 4vw, 44px);
+  background: var(--dark); color: var(--paper);
+  border-radius: clamp(20px, 2.4vw, 30px);
+  padding: clamp(28px, 4.4vw, 60px);
+}
+.privacy-card::before{
+  content: ""; position: absolute; right: -160px; bottom: -200px; width: 480px; height: 480px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(46, 211, 166, .34), transparent 65%); pointer-events: none;
+}
+.privacy-inner{ position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+.privacy-card h3{ font-size: clamp(28px, 3.8vw, 52px); font-weight: 900; letter-spacing: -.045em; line-height: 1.14; }
+.privacy-card h3 em{ font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--mint); }
+.privacy-card p{ margin-top: 16px; color: rgba(244, 241, 234, .76); font-size: 15.5px; line-height: 1.9; max-width: 34em; }
+.privacy-list{ border-top: 1px solid rgba(244, 241, 234, .18); }
+.privacy-list li{ display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(244, 241, 234, .16); align-items: baseline; }
+.privacy-list dt{ font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(244, 241, 234, .5); }
+.privacy-list dd{ margin: 0; font-size: 14.5px; line-height: 1.75; color: rgba(244, 241, 234, .88); }
+.privacy-list dd b{ color: var(--mint); font-weight: 600; }
+
+/* Gallery */
+.gallery{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 16px); margin-top: clamp(28px, 4vw, 44px); }
+.gallery button{
+  appearance: none; border: 1px solid var(--line); background: #14204c; padding: 0; margin: 0;
+  border-radius: 16px; overflow: hidden; cursor: zoom-in; display: block; width: 100%; text-align: left;
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.gallery button:hover{ transform: translateY(-4px); box-shadow: 0 20px 40px rgba(19, 18, 16, .16); }
+.gallery img{ width: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: center top; transition: transform .8s var(--ease); }
+.gallery button:hover img{ transform: scale(1.04); }
+.gallery .cap{ display: flex; gap: 8px; padding: 11px 14px; font-family: var(--mono); font-size: 11px; color: var(--ink-2); background: var(--paper); border-top: 1px solid var(--line); }
+.gallery .cap b{ color: var(--accent-deep); font-weight: 600; }
+
+/* Next work */
+.next-wrap{ padding: 0 0 clamp(56px, 7vw, 96px); }
+.next-work{
+  display: flex; align-items: center; gap: clamp(16px, 3vw, 36px);
+  background:
+    radial-gradient(70% 100% at 100% 0%, rgba(255, 107, 74, .3), transparent 55%),
+    linear-gradient(120deg, #0c0d11 0%, #1b1d24 60%, #2a211d 100%);
+  color: #fff; border-radius: clamp(20px, 2.4vw, 30px);
+  padding: clamp(24px, 3.6vw, 46px);
+  transition: transform .6s var(--ease), box-shadow .6s var(--ease);
+}
+.next-work:hover{ transform: translateY(-4px); box-shadow: 0 26px 54px rgba(12, 13, 17, .3); }
+.next-copy{ min-width: 0; }
+.next-kicker{ font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .62); }
+.next-title{ margin-top: 10px; font-size: clamp(26px, 3.6vw, 50px); font-weight: 900; letter-spacing: -.045em; line-height: 1.08; }
+.next-desc{ margin-top: 10px; color: rgba(255, 255, 255, .72); font-size: 14.5px; line-height: 1.8; max-width: 34em; }
+.next-arrow{ margin-left: auto; font-size: clamp(30px, 4vw, 52px); flex: none; transition: transform .5s var(--ease); }
+.next-work:hover .next-arrow{ transform: translateX(8px); }
+.next-icon{ width: clamp(56px, 6vw, 84px); border-radius: 22%; flex: none; box-shadow: 0 16px 32px rgba(0, 0, 0, .35); }
+
+/* Footer */
+.footer{ padding: 0 0 34px; }
+.footer-inner{
+  display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; justify-content: space-between;
+  padding-top: 22px; border-top: 1px solid var(--line);
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em; color: var(--ink-3);
+}
+.footer-inner a{ color: var(--ink); transition: color .3s; }
+.footer-inner a:hover{ color: var(--accent-deep); }
+
+/* Lightbox */
+.lightbox{ border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100vw; height: 100vh; margin: 0; }
+.lightbox::backdrop{ background: rgba(6, 9, 22, .9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.lb-inner{ width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(16px, 4vw, 48px); gap: 14px; }
+.lb-inner img{ max-width: min(900px, 100%); max-height: 78vh; width: auto; height: auto; border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); border: 1px solid rgba(255, 255, 255, .14); }
+.lb-bar{ width: min(900px, 100%); display: flex; align-items: center; justify-content: space-between; gap: 16px; color: rgba(244, 241, 234, .82); font-family: var(--mono); font-size: 12px; }
+.lb-btns{ display: flex; gap: 8px; }
+.lb-btns button{
+  appearance: none; background: rgba(255, 255, 255, .1); color: #fff; border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px; padding: 7px 14px; font-size: 12px; cursor: pointer; font-family: var(--mono);
+  transition: background .25s;
+}
+.lb-btns button:hover{ background: rgba(255, 255, 255, .22); }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1060px){
+  .hero-grid{ grid-template-columns: 1fr; gap: 32px; }
+  .hero-visual{ max-width: 480px; margin: 0 auto; width: 100%; }
+  .hero-meta{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-meta li:nth-child(3){ padding-left: 0; border-left: 0; }
+  .hero-meta li:nth-child(n+3){ border-top: 1px solid rgba(244, 241, 234, .14); }
+  .cards, .cards--4{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .format-band{ grid-template-columns: 1fr; }
+  .privacy-inner{ grid-template-columns: 1fr; }
+  .gallery{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split{ grid-template-columns: 1fr; }
+  .split .poster{ max-width: 320px; }
+}
+@media (max-width: 760px){
+  .nav-links{ display: none; }
+  .nav-inner{ height: 58px; }
+  .nav-ext{ padding: 7px 12px; font-size: 12px; }
+  .shots-2{ gap: 12px; }
+  .sec-note{ margin-left: 0; width: 100%; }
+  .cards, .cards--4{ grid-template-columns: 1fr; }
+  .cards--2{ grid-template-columns: 1fr; }
+  .gallery{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .next-icon{ display: none; }
+  .privacy-list li{ grid-template-columns: 1fr; gap: 4px; }
+  .spec-list li{ grid-template-columns: 84px minmax(0, 1fr); }
+}
+@media (max-width: 480px){
+  .hero-meta li{ padding: 14px 12px 16px 0; }
+  .hero-meta li + li{ padding-left: 12px; }
+  .hero-meta li:nth-child(2){ border-left: 1px solid rgba(244, 241, 234, .14); }
+  .hero-meta li:nth-child(3){ border-left: 0; padding-left: 0; }
+  .gallery .cap{ font-size: 10px; padding: 9px 10px; }
+  .shots-2{ grid-template-columns: 1fr; }
+  .shots-2--portrait{ grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *, *::before, *::after{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .js [data-reveal]{ opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 导航 ============ -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="nav-brand">
+      <a class="nav-back" href="../index.html">← onlywsx</a>
+      <span class="nav-slash">/</span>
+      <a class="nav-proj" href="#top"><img src="../assets/img/m3u8/icon.png" alt="" width="20" height="20">M3U8 Downloader</a>
+    </div>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#detect">嗅探与下载</a>
+      <a href="#library">离线播放</a>
+      <a href="#cast">投屏与浏览</a>
+      <a href="#privacy">隐私</a>
+      <a href="#specs">规格</a>
+      <a href="#gallery">图集</a>
+    </nav>
+    <a class="nav-ext" href="https://onlywsx.github.io/m3u8-downloader-site/" target="_blank" rel="noopener">产品官网 ↗</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ Hero ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="crumbs"><span class="w">W.02</span><span>Android App</span><span>·</span><span>Flutter · Dart</span></div>
+        <div class="lockup">
+          <img src="../assets/img/m3u8/icon.png" alt="M3U8 Downloader 应用图标" width="82" height="82">
+          <h1>M3U8 Downloader</h1>
+        </div>
+        <p class="tagline">网页里的 HLS 流，<br>抓出来，<em>存进手机</em>。</p>
+        <p class="hero-lede">
+          一个自带浏览器的 Android 下载工具：打开页面，它会列出上面的 M3U8 / HLS 流；选好清晰度，分片下载、自动重试、合并成单个 MP4，然后离线播放或投到电视。
+        </p>
+        <ul class="chips">
+          <li>Android 8.0+</li><li>Flutter · Riverpod</li><li>HLS → MP4</li><li>无账号 · 无广告</li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn--mint" href="https://onlywsx.github.io/m3u8-downloader-site/" target="_blank" rel="noopener">访问产品官网 <span>↗</span></a>
+          <a class="btn btn--ghost-dark" href="#detect">查看功能 <span>↓</span></a>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-reveal>
+        <figure class="phone phone--a">
+          <img src="../assets/img/m3u8/01_detect.jpg" alt="M3U8 Downloader 在网页中嗅探到 M3U8 流并列出清晰度选项" width="720" height="1280">
+        </figure>
+        <figure class="phone phone--b">
+          <img src="../assets/img/m3u8/03_library.jpg" alt="M3U8 Downloader 已完成的视频库，显示封面、分辨率与文件大小" width="720" height="1280">
+        </figure>
+        <span class="badge-os">Android 8.0+</span>
+      </div>
+    </div>
+
+    <ul class="wrap hero-meta" aria-label="产品概览">
+      <li><span class="k">Platform</span><span class="v">Android 8.0 或更高</span></li>
+      <li><span class="k">Engine</span><span class="v">Flutter · FFmpeg · Drift</span></li>
+      <li><span class="k">Storage</span><span class="v">全部保存在本机</span></li>
+      <li><span class="k">Privacy</span><span class="v">不收集任何数据</span></li>
+    </ul>
+  </section>
+
+  <!-- ============ 01 嗅探与下载 ============ -->
+  <section class="section" id="detect">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">01</span>
+        <h2 class="sec-title">嗅探与下载</h2>
+        <span class="sec-en">Detect &amp; Download</span>
+        <span class="sec-note">M3U8 · HLS · MP4</span>
+      </header>
+      <p class="sec-lead" data-reveal>打开网页，<br>流自己出现在列表里。</p>
+      <p class="sec-body" data-reveal>
+        在 App 内置的浏览器里打开页面，它会自动嗅探页面加载的 <span class="inline-code">.m3u8</span> 流，并解析主播放列表，把可选的清晰度全部列出来。挑一个，点 Download，剩下的交给下载队列。
+      </p>
+
+      <div class="cards cards--4" data-reveal>
+        <div class="card">
+          <span class="k">Detect</span>
+          <h3>自动嗅探 M3U8</h3>
+          <p>浏览网页时自动识别页面上的 HLS 流，弹出资源列表并带封面预览，不用手动复制地址。</p>
+        </div>
+        <div class="card">
+          <span class="k">Quality</span>
+          <h3>清晰度任选</h3>
+          <p>解析 master playlist 后列出全部码率：Auto、1080P、720P、480P、288P……按需选择。</p>
+        </div>
+        <div class="card">
+          <span class="k">Resume</span>
+          <h3>分片级续传</h3>
+          <p>下载按分片记录进度、实时显示速度；关掉 App 再回来，从断掉的那一片接着下，而不是从头开始。</p>
+        </div>
+        <div class="card">
+          <span class="k">Merge</span>
+          <h3>自动重试并合并 MP4</h3>
+          <p>失败的分片自动重试，全部完成后合并为一个可直接播放的 MP4 文件，存进本地视频库。</p>
+        </div>
+      </div>
+
+      <div class="shots-2" data-reveal>
+        <div>
+          <figure><img src="../assets/img/m3u8/01_detect.jpg" alt="嗅探到 M3U8 资源后列出全部清晰度" data-zoom="嗅探与清晰度选择：页面上的 HLS 流会被自动列出" width="720" height="1280"></figure>
+          <p class="figcap"><b>01</b> 嗅探到 M3U8 资源，列出全部清晰度</p>
+        </div>
+        <div>
+          <figure><img src="../assets/img/m3u8/02_download.jpg" alt="下载队列显示分片进度与实时速度" data-zoom="下载队列：分片进度、实时速度与断点续传" width="720" height="1280"></figure>
+          <p class="figcap"><b>02</b> 下载队列：分片进度、实时速度、失败重试</p>
+        </div>
+      </div>
+
+      <div class="format-band" data-reveal>
+        <div class="flow" aria-label="下载流程">
+          <span>网页嗅探</span><i>→</i><span>分片下载</span><i>→</i><span>合并 MP4</span>
+        </div>
+        <p class="format-note">
+          并发任务数与每个任务的分片数都可以在设置里调整。<b>前台服务保活</b>让下载在熄屏或切到别的 App 时继续进行。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 离线播放 ============ -->
+  <section class="section" id="library">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">02</span>
+        <h2 class="sec-title">离线播放</h2>
+        <span class="sec-en">Offline Library</span>
+        <span class="sec-note">Local · Searchable · Yours</span>
+      </header>
+      <p class="sec-lead" data-reveal>下载完成之后，<br>它才刚派上用场。</p>
+      <p class="sec-body" data-reveal>
+        完成的视频会出现在「已完成」列表里，封面、分辨率、文件大小与时长一眼可见，可以按标题或文件名搜索。点开就播，而且播放器本身也不将就。
+      </p>
+
+      <div class="split" data-reveal>
+        <figure class="poster">
+          <img src="../assets/img/m3u8/03_library.jpg" alt="已完成的视频库界面" data-zoom="视频库：封面、分辨率、大小与搜索" width="720" height="1280">
+        </figure>
+        <div class="cards cards--2">
+          <div class="card">
+            <span class="k">Gestures</span>
+            <h3>手势控制与屏幕锁定</h3>
+            <p>左右拖动调进度，上下调亮度和音量；播放时锁定屏幕，避免误触打断观看。</p>
+          </div>
+          <div class="card">
+            <span class="k">Queue</span>
+            <h3>播放队列</h3>
+            <p>把下载好的视频排成队列，连播下一集；支持按标题或文件名快速找到想看的条目。</p>
+          </div>
+          <div class="card">
+            <span class="k">Manage</span>
+            <h3>重命名与压缩</h3>
+            <p>在应用里直接给视频重命名，或者把它压缩成更小的文件，省出手机空间。</p>
+          </div>
+          <div class="card">
+            <span class="k">Offline</span>
+            <h3>完全离线可播</h3>
+            <p>合并后的 MP4 存在本机，没有网络也能打开；不需要登录任何账号来验证播放权限。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 投屏与浏览 ============ -->
+  <section class="section" id="cast">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">03</span>
+        <h2 class="sec-title">投屏与浏览</h2>
+        <span class="sec-en">Cast &amp; Clean Web</span>
+        <span class="sec-note">DLNA / UPnP · 64,000+ filter rules</span>
+      </header>
+      <p class="sec-lead" data-reveal>投到电视，<br>顺手把网页也清干净。</p>
+      <p class="sec-body" data-reveal>
+        下载好的文件，或者还在播放的直播流，都可以直接推给同一网络里的 DLNA / UPnP 设备。内置的广告过滤器会在网络请求、页面元素和脚本层拦截广告、追踪器与弹窗，也能按站点单独暂停。
+      </p>
+
+      <div class="cards cards--4" data-reveal>
+        <div class="card">
+          <span class="k">DLNA</span>
+          <h3>投到电视</h3>
+          <p>把已下载的文件或直播流发送到任意 DLNA / UPnP 渲染设备；投屏过程中熄屏也会继续。</p>
+        </div>
+        <div class="card">
+          <span class="k">Ad filter</span>
+          <h3>64,000+ 条过滤规则</h3>
+          <p>内置 EasyList 等订阅规则，在页面加载前拦截广告请求、追踪器与弹窗，并支持添加自定义订阅和规则。</p>
+        </div>
+        <div class="card">
+          <span class="k">Control</span>
+          <h3>按站点暂停</h3>
+          <p>某个站点不想过滤？单独暂停它即可，网络、元素隐藏与反广告脚本拦截都会一起停掉。</p>
+        </div>
+        <div class="card">
+          <span class="k">Browser</span>
+          <h3>多标签 · 书签 · 历史</h3>
+          <p>内置浏览器支持多标签页、书签与历史记录，还可以扫二维码直接输入链接。</p>
+        </div>
+      </div>
+
+      <div class="shots-2" data-reveal>
+        <div>
+          <figure><img src="../assets/img/m3u8/06_cast.jpg" alt="通过 DLNA 将视频投送到大屏电视" data-zoom="DLNA 投屏：把已下载文件或直播流推给电视" width="720" height="1280"></figure>
+          <p class="figcap"><b>03</b> DLNA 投屏：把已下载文件或直播流推给电视</p>
+        </div>
+        <div>
+          <figure><img src="../assets/img/m3u8/05_adblock.jpg" alt="广告过滤设置界面，显示 EasyList 订阅与自定义规则" data-zoom="广告过滤：订阅规则、自定义规则与按站点暂停" width="720" height="1280"></figure>
+          <p class="figcap"><b>04</b> 广告过滤：订阅规则、自定义规则与按站点暂停</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 隐私与边界 ============ -->
+  <section class="section" id="privacy">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">04</span>
+        <h2 class="sec-title">隐私与使用边界</h2>
+        <span class="sec-en">Privacy &amp; Fair Use</span>
+      </header>
+
+      <div class="privacy-card" data-reveal>
+        <div class="privacy-inner">
+          <div>
+            <h3>不登录，不上传，<br><em>不追踪。</em></h3>
+            <p>
+              没有账号系统，也没有自己的服务器。下载记录、浏览历史、书签和设置只保存在你的手机上；没有统计 SDK，没有广告 SDK，App 里也没有广告。
+            </p>
+          </div>
+          <ul class="privacy-list">
+            <li>
+              <dt>数据</dt>
+              <dd><b>不收集、不共享。</b>所有记录仅保存在本机，卸载即清空。</dd>
+            </li>
+            <li>
+              <dt>内容</dt>
+              <dd><b>它是中立的工具。</b>不托管、不索引、不推荐任何内容，也不针对任何特定平台；每一次下载都由你自己发起。</dd>
+            </li>
+            <li>
+              <dt>使用</dt>
+              <dd>请只下载你有权保存的内容——自己的、明确提供下载的，或开放许可的素材；未经授权下载受版权保护的内容可能违反当地法律与来源站点的条款。</dd>
+            </li>
+            <li>
+              <dt>权限</dt>
+              <dd>相机（可选扫码）、本地网络（可选 DLNA 投屏）、通知（可选进度）、前台服务（下载与投屏时熄屏保活）。</dd>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 技术规格 ============ -->
+  <section class="section" id="specs">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">05</span>
+        <h2 class="sec-title">技术规格</h2>
+        <span class="sec-en">Specs</span>
+        <span class="sec-note">Flutter · Android</span>
+      </header>
+
+      <ul class="spec-list" data-reveal>
+        <li><dt>平台</dt><dd>Android 8.0 及以上</dd></li>
+        <li><dt>开发</dt><dd>Flutter <span>·</span> Dart <span>·</span> Riverpod <span>·</span> Drift（本地数据库）</dd></li>
+        <li><dt>媒体</dt><dd>HLS（M3U8）<span>·</span> fMP4 分片 <span>·</span> 分片合并输出 MP4 <span>·</span> 内置 FFmpeg 能力</dd></li>
+        <li><dt>投屏</dt><dd>DLNA / UPnP 设备发现与推送，已下载文件与直播流均可投</dd></li>
+        <li><dt>浏览器</dt><dd>多标签页 <span>·</span> 书签 <span>·</span> 历史 <span>·</span> 广告过滤订阅与自定义规则 <span>·</span> 扫码输入</dd></li>
+        <li><dt>数据</dt><dd>下载记录、历史、书签、设置仅保存于本机；不收集数据、不共享</dd></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 06 图集 ============ -->
+  <section class="section" id="gallery">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="sec-num">06</span>
+        <h2 class="sec-title">图集</h2>
+        <span class="sec-en">Gallery</span>
+        <span class="sec-note">应用商店截图 · 点击放大</span>
+      </header>
+
+      <div class="gallery" data-reveal>
+        <button type="button"><img src="../assets/img/m3u8/01_detect.jpg" alt="嗅探：页面上的流自动列出"><span class="cap"><b>01</b><span>嗅探：页面上的流自动列出</span></span></button>
+        <button type="button"><img src="../assets/img/m3u8/02_download.jpg" alt="下载：分片级续传"><span class="cap"><b>02</b><span>下载：分片级续传</span></span></button>
+        <button type="button"><img src="../assets/img/m3u8/03_library.jpg" alt="视频库：离线随时看"><span class="cap"><b>03</b><span>视频库：离线随时看</span></span></button>
+        <button type="button"><img src="../assets/img/m3u8/04_privacy.jpg" alt="隐私：无账号、无云端、无追踪"><span class="cap"><b>04</b><span>隐私：无账号、无云端、无追踪</span></span></button>
+        <button type="button"><img src="../assets/img/m3u8/05_adblock.jpg" alt="广告过滤：规则拦截广告与追踪器"><span class="cap"><b>05</b><span>广告过滤：规则拦截广告与追踪器</span></span></button>
+        <button type="button"><img src="../assets/img/m3u8/06_cast.jpg" alt="投屏：通过 DLNA 投到电视"><span class="cap"><b>06</b><span>投屏：通过 DLNA 投到电视</span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 下一个作品 ============ -->
+  <div class="next-wrap">
+    <div class="wrap">
+      <a class="next-work" href="onlyplayer.html" data-reveal>
+        <img class="next-icon" src="../assets/img/onlyplayer/icon.png" alt="OnlyPlayer 图标" width="84" height="84">
+        <div class="next-copy">
+          <p class="next-kicker">另一个作品 · W.01 · macOS App</p>
+          <p class="next-title">OnlyPlayer</p>
+          <p class="next-desc">什么都能播，一键投到电视。为 macOS 打造的本地视频播放器：FFmpeg 内置、ASS 字幕、DLNA / Chromecast / Roku 投屏。</p>
+        </div>
+        <span class="next-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a href="../index.html">← 返回作品集</a>
+    <span>onlywsx © 2026 · M3U8 Downloader</span>
+    <a href="https://onlywsx.github.io/m3u8-downloader-site/" target="_blank" rel="noopener">产品官网 ↗</a>
+  </div>
+</footer>
+
+<!-- ============ 灯箱 ============ -->
+<dialog class="lightbox" id="lightbox" aria-label="图片预览">
+  <div class="lb-inner">
+    <img id="lb-img" src="../assets/img/m3u8/01_detect.jpg" alt="">
+    <div class="lb-bar">
+      <span id="lb-cap"></span>
+      <div class="lb-btns">
+        <button type="button" id="lb-prev">← 上一张</button>
+        <button type="button" id="lb-next">下一张 →</button>
+        <button type="button" id="lb-close">关闭 ✕</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 滚动入场 */
+  var items = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+  }
+
+  /* 导航高亮当前分区 */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  /* 灯箱 */
+  var dialog = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-cap');
+  var shots = Array.prototype.slice.call(document.querySelectorAll('.gallery button')).map(function (btn) {
+    var img = btn.querySelector('img');
+    var cap = btn.querySelector('.cap').textContent.replace(/\s+/g, ' ').trim();
+    return { src: img.getAttribute('src'), alt: img.getAttribute('alt'), cap: cap };
+  });
+  var idx = 0;
+
+  function render(i) {
+    if (!shots.length) return;
+    idx = (i + shots.length) % shots.length;
+    lbImg.src = shots[idx].src;
+    lbImg.alt = shots[idx].alt;
+    lbCap.textContent = shots[idx].cap;
+  }
+  function open(i) {
+    render(i);
+    if (dialog.showModal) { dialog.showModal(); } else { dialog.setAttribute('open', ''); }
+  }
+  function close() {
+    if (dialog.close) { dialog.close(); } else { dialog.removeAttribute('open'); }
+  }
+
+  document.querySelectorAll('.gallery button').forEach(function (btn, i) {
+    btn.addEventListener('click', function () { open(i); });
+  });
+  document.querySelectorAll('[data-zoom]').forEach(function (img) {
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', function () {
+      shots.push({ src: img.getAttribute('src'), alt: img.getAttribute('alt'), cap: img.getAttribute('data-zoom') || img.getAttribute('alt') });
+      open(shots.length - 1);
+    });
+  });
+  document.getElementById('lb-prev').addEventListener('click', function () { render(idx - 1); });
+  document.getElementById('lb-next').addEventListener('click', function () { render(idx + 1); });
+  document.getElementById('lb-close').addEventListener('click', close);
+  dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!dialog.hasAttribute('open')) return;
+    if (e.key === 'ArrowLeft') render(idx - 1);
+    if (e.key === 'ArrowRight') render(idx + 1);
+  });
+})();
+</script>
+</body>
+</html>
