@@ -66,6 +66,7 @@ ul,ol{ padding: 0; list-style: none; }
 .nav-home{ display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 500; transition: color .25s; }
 .nav-home:hover{ color: var(--ink); }
 .nav-divider{ color: var(--border-2); }
+.nav-title{ display: inline-flex; align-items: center; gap: 9px; color: var(--ink); }
 .nav-brand img{ width: 24px; height: 24px; border-radius: 7px; box-shadow: 0 2px 6px rgba(16,17,20,.18); }
 .nav-links{ display: flex; gap: clamp(10px, 1.8vw, 24px); font-size: 13.5px; font-weight: 500; color: var(--muted); }
 .nav-links a{ padding: 6px 0; transition: color .25s; white-space: nowrap; }
@@ -403,12 +404,14 @@ ul,ol{ padding: 0; list-style: none; }
 
 <header class="nav">
   <div class="container nav-inner">
-    <a class="nav-brand" href="#top">
-      <span class="nav-home">← onlywsx</span>
-      <span class="nav-divider">/</span>
-      <img src="../assets/img/onlyplayer/icon.png" alt="OnlyPlayer 图标" width="24" height="24">
-      <span>OnlyPlayer</span>
-    </a>
+    <div class="nav-brand">
+      <a class="nav-home" href="../index.html">← onlywsx</a>
+      <span class="nav-divider" aria-hidden="true">/</span>
+      <a class="nav-title" href="#top">
+        <img src="../assets/img/onlyplayer/icon.png" alt="OnlyPlayer 图标" width="24" height="24">
+        <span>OnlyPlayer</span>
+      </a>
+    </div>
     <nav class="nav-links" aria-label="页面导航">
       <a href="#cast">投屏</a>
       <a href="#formats">格式</a>
