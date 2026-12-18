@@ -43,7 +43,7 @@
    Reset & base
    ============================================================ */
 *, *::before, *::after{ box-sizing: border-box; }
-html{ scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+html{ scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
 body{
   margin: 0;
   background: var(--paper);
@@ -397,6 +397,7 @@ ul, ol{ padding: 0; list-style: none; }
   .about-grid{ grid-template-columns: 1fr; gap: 36px; }
 }
 @media (max-width: 720px){
+  html{ scroll-padding-top: 78px; }
   .nav-links{ display: none; }
   .nav-inner{ height: 58px; }
   .sec-note{ margin-left: 0; width: 100%; }
@@ -487,9 +488,9 @@ ul, ol{ padding: 0; list-style: none; }
   </div>
 
   <!-- ============ 01 作品 ============ -->
-  <section class="section" id="works">
+  <section class="section">
     <div class="wrap">
-      <header class="sec-head">
+      <header class="sec-head" id="works">
         <span class="sec-num">01</span>
         <h2 class="sec-title">作品</h2>
         <span class="sec-en">Selected Works</span>
@@ -570,9 +571,9 @@ ul, ol{ padding: 0; list-style: none; }
   </section>
 
   <!-- ============ 02 关于 ============ -->
-  <section class="section" id="about">
+  <section class="section">
     <div class="wrap">
-      <header class="sec-head">
+      <header class="sec-head" id="about">
         <span class="sec-num">02</span>
         <h2 class="sec-title">关于</h2>
         <span class="sec-en">About</span>
@@ -600,9 +601,9 @@ ul, ol{ padding: 0; list-style: none; }
   </section>
 
   <!-- ============ 03 联系 ============ -->
-  <section class="section" id="contact">
+  <section class="section">
     <div class="wrap">
-      <header class="sec-head">
+      <header class="sec-head" id="contact">
         <span class="sec-num">03</span>
         <h2 class="sec-title">联系</h2>
         <span class="sec-en">Elsewhere</span>
