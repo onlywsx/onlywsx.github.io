@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ByTheWay — macOS 菜单栏 AI 快速输入工具 · 快捷键一按，随时问、随手用 | onlywsx</title>
-<meta name="description" content="ByTheWay 是常驻 macOS 菜单栏的 AI 快速输入工具：按 ⌃⌥Space 唤出居中悬浮窗，/translate 翻译、/prompt 优化提示词、/calc 本地计算、/fx 汇率换算，Tab 切到本地 App 搜索，还能在其他应用里划词执行并写回原选区。">
+<title>ByTheWay — macOS 菜单栏 AI 快速输入工具 · 快捷键一按，AI 随叫随到 | onlywsx</title>
+<meta name="description" content="ByTheWay 是常驻 macOS 菜单栏的 AI 快速输入工具：按 ⌃⌥Space 唤出悬浮窗，直接对话、/translate 翻译、/prompt 优化提示词，把常用提示词做成自定义 AI 指令模板；按 Tab 即时搜索并打开本机 App，选中文字还能划词执行并写回原选区。">
 <meta name="theme-color" content="#f7f4ef">
 <link rel="icon" href="../assets/img/bytheway/icon.png">
 <script>document.documentElement.classList.add('js');</script>
@@ -121,7 +121,7 @@ code{ font-family: var(--mono); font-size: .9em; }
 }
 .hero-title .hl{ color: var(--accent-deep); }
 .hero-sub{
-  margin: 18px auto 0; max-width: 36em;
+  margin: 18px auto 0; max-width: 37em;
   color: var(--muted); font-size: clamp(15px, 1.35vw, 17.5px); line-height: 1.85;
 }
 .hero-cta{ display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
@@ -142,14 +142,14 @@ code{ font-family: var(--mono); font-size: .9em; }
 .shot-card img{ border-radius: clamp(10px, 1.4vw, 16px); width: 100%; }
 .hero-shot{ transform: perspective(1800px) rotateX(1.2deg); transform-origin: center top; }
 .hero-float{
-  position: absolute; right: -3%; bottom: 2%; width: 36%;
+  position: absolute; right: -3%; bottom: 2%; width: 37%;
   padding: 9px; border-radius: 18px; background: #fff;
   border: 1px solid var(--border); box-shadow: 0 26px 54px rgba(60,38,24,.24);
   transform: rotate(1.5deg);
 }
 .hero-float img{ border-radius: 10px; }
 .hero-float figcaption{
-  display: flex; align-items: center; gap: 6px; padding: 8px 4px 2px;
+  display: flex; align-items: baseline; gap: 6px; padding: 8px 4px 2px;
   font-family: var(--mono); font-size: 10.5px; color: var(--soft); letter-spacing: .02em; line-height: 1.5;
 }
 .hero-float figcaption b{ color: var(--accent-deep); font-weight: 600; flex: none; }
@@ -213,26 +213,32 @@ code{ font-family: var(--mono); font-size: .9em; }
 .showcase > img{ border-radius: clamp(10px, 1.2vw, 14px); width: 100%; }
 .showcase--tall{ max-width: 420px; margin: 0 auto; padding: clamp(8px, 1vw, 12px); }
 .showcase--tall img{ width: auto; max-height: 620px; margin: 0 auto; border-radius: 12px; }
-.showcase-stack{ display: grid; gap: clamp(8px, 1vw, 12px); }
-.showcase-stack img{ border-radius: clamp(10px, 1.2vw, 14px); width: 100%; }
+.showcase--panel img{ border-radius: clamp(10px, 1.2vw, 14px); width: 100%; }
 .showcase-cap{
   display: flex; align-items: baseline; gap: 8px;
   padding: 10px 6px 2px; font-family: var(--mono); font-size: 11px; color: var(--soft); line-height: 1.6;
 }
 .showcase-cap b{ color: var(--accent-deep); font-weight: 600; flex: none; }
 
-/* Command poster */
-.cmd-board{
+/* Template board */
+.tpl-board{
   margin-top: clamp(36px, 4.6vw, 52px);
   background: var(--card); border: 1px solid var(--border); border-radius: clamp(20px, 2.4vw, 28px);
-  padding: clamp(26px, 4vw, 52px); box-shadow: var(--shadow-sm);
-  display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,.75fr); gap: clamp(20px, 3vw, 48px); align-items: center;
+  padding: clamp(24px, 3.8vw, 48px); box-shadow: var(--shadow-sm);
+  display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); gap: clamp(22px, 3.4vw, 48px); align-items: center;
 }
-.cmd-words{ display: flex; flex-wrap: wrap; gap: 4px 16px; font-family: var(--mono); font-weight: 700; letter-spacing: -.05em; line-height: 1.08; font-size: clamp(28px, 4.2vw, 54px); }
-.cmd-words .solid{ color: var(--ink); }
-.cmd-words .outline{ color: transparent; -webkit-text-stroke: 1.5px #c3b7a6; }
-.cmd-side p{ color: var(--muted); font-size: 14.5px; line-height: 1.85; }
-.cmd-side b{ color: var(--ink); font-weight: 700; }
+.tpl-card{ background: var(--bg); border: 1px solid var(--border); border-radius: 18px; padding: clamp(20px, 2.6vw, 30px); }
+.tpl-k{ font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep); }
+.tpl-body{ margin-top: 14px; font-size: clamp(15px, 1.7vw, 18px); font-weight: 600; line-height: 1.95; }
+.tpl-body em{ font-style: normal; font-family: var(--mono); font-size: .86em; background: var(--accent-soft); color: var(--accent-deep); border-radius: 6px; padding: 1px 6px; }
+.tpl-vars{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.tpl-vars span{
+  font-family: var(--mono); font-size: 11px; line-height: 1.4; padding: 5px 10px;
+  border: 1px solid var(--border-2); border-radius: 999px; color: var(--muted); background: #fff;
+}
+.tpl-side p{ color: var(--muted); font-size: 14.5px; line-height: 1.85; }
+.tpl-side b{ color: var(--ink); font-weight: 700; }
+.tpl-side .note{ margin-top: 16px; }
 
 /* Selection board */
 .select-board{
@@ -399,7 +405,7 @@ code{ font-family: var(--mono); font-size: .9em; }
 /* ============ Responsive ============ */
 @media (max-width: 980px){
   .pillars{ grid-template-columns: 1fr; }
-  .split, .spec-wrap, .cmd-board, .select-board{ grid-template-columns: 1fr; gap: 28px; }
+  .split, .spec-wrap, .tpl-board, .select-board{ grid-template-columns: 1fr; gap: 28px; }
   .split--rev .split-text{ order: 0; }
   .split--rev .split-media{ order: 0; }
   .cards, .cards--4{ grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -448,11 +454,11 @@ code{ font-family: var(--mono); font-size: .9em; }
       </a>
     </div>
     <nav class="nav-links" aria-label="页面导航">
-      <a href="#commands">命令</a>
+      <a href="#ai">AI</a>
+      <a href="#templates">模板</a>
+      <a href="#apps">搜 App</a>
       <a href="#selection">划词</a>
       <a href="#models">模型</a>
-      <a href="#details">细节</a>
-      <a href="#privacy">隐私</a>
       <a href="#gallery">图集</a>
     </nav>
     <a class="nav-cta" href="#gallery">查看图集</a>
@@ -466,12 +472,12 @@ code{ font-family: var(--mono); font-size: .9em; }
     <div class="container">
       <span class="hero-badge"><i></i>W.03 · macOS App · Swift + AppKit</span>
       <img class="hero-icon" src="../assets/img/bytheway/icon.png" alt="ByTheWay 应用图标：白底圆角方块与陶土色三颗星芒" width="96" height="96">
-      <h1 class="hero-title">快捷键一按，<br><span class="hl">随时问、随手用</span>。</h1>
+      <h1 class="hero-title">快捷键一按，<br><span class="hl">AI 随叫随到</span>。</h1>
       <p class="hero-sub">
-        ByTheWay 是常驻 macOS 菜单栏的 AI 快速输入工具。按 <code>⌃⌥Space</code> 唤出屏幕中央的悬浮窗：翻译、优化提示词、四则运算、汇率换算、搜 App 都在同一个输入框里；在其他应用选中文字，鼠标旁还能直接划词执行。
+        ByTheWay 是常驻 macOS 菜单栏的 AI 快速输入工具。按 <code>⌃⌥Space</code> 唤出屏幕中央的悬浮窗：直接对话，或用 <code>/translate</code> 翻译、<code>/prompt</code> 优化提示词，还能把常用提示词做成自己的 AI 指令模板；按 Tab 还能即时搜 App 并打开。
       </p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#commands">查看功能 <span class="arr">↓</span></a>
+        <a class="btn btn-primary" href="#ai">看看 AI 功能 <span class="arr">↓</span></a>
         <a class="btn btn-ghost" href="#gallery">先看界面 <span class="arr">↓</span></a>
       </div>
       <ul class="hero-meta">
@@ -482,13 +488,13 @@ code{ font-family: var(--mono); font-size: .9em; }
       </ul>
 
       <div class="hero-showcase" data-reveal>
-        <span class="hero-tag"><i></i>⌃⌥Space 唤出 · 输入 / 唤起命令 · Tab 搜 App</span>
+        <span class="hero-tag"><i></i>⌃⌥Space 唤出 · 直接对话 · /translate · Tab 搜 App</span>
         <figure class="shot-card hero-shot">
           <img src="../assets/img/bytheway/translate.jpg" alt="ByTheWay 在桌面中央的悬浮窗中执行 /translate，把 helloworld 流式翻译成「你好」" width="1600" height="1000">
         </figure>
         <figure class="hero-float">
-          <img src="../assets/img/bytheway/currency.jpg" alt="ByTheWay 的汇率换算浮窗：100 美元 ≈ 669.198 人民币" width="1240" height="816">
-          <figcaption><b>FX</b> 汇率换算是联网命令，不经过 AI 供应商</figcaption>
+          <img src="../assets/img/bytheway/appsearch.jpg" alt="ByTheWay 按 Tab 切到 App 搜索，输入「微信」命中微信与微信开发者工具" width="1240" height="640">
+          <figcaption><b>APP</b> 按 Tab 切到 App 搜索，拼音、缩写都能命中</figcaption>
         </figure>
       </div>
     </div>
@@ -499,84 +505,161 @@ code{ font-family: var(--mono); font-size: .9em; }
     <div class="container">
       <div class="pillars" data-reveal>
         <div class="pillar">
-          <span class="k">SUMMON</span>
-          <h3>一个快捷键，随叫随到</h3>
-          <p>常驻菜单栏，点击图标或按默认的 <code>⌃⌥Space</code> 就能唤出居中悬浮窗；Esc 关闭、点到别处自动隐藏，不打断手头的事。</p>
+          <span class="k">ASK</span>
+          <h3>AI 对话与指令，一个快捷键唤出</h3>
+          <p>直接打字回车就是对话，输入 /translate、/prompt 立即调用内置 AI 指令；流式输出、Markdown 渲染、一键复制，还能写回原选区。</p>
         </div>
         <div class="pillar">
-          <span class="k">COMMANDS</span>
-          <h3>命令即模式，输入即切换</h3>
-          <p>输入 <code>/</code> 实时补全命令，前缀敲完就收进模式行，输入框只留正文。翻译、提示词、计算、汇率、模板都在同一个框里完成。</p>
+          <span class="k">TEMPLATES</span>
+          <h3>把常用提示词，做成一条命令</h3>
+          <p>在设置里创建 /&lt;模板名&gt;：支持 $INPUT、$DATE 与自定义 $KEY 变量，可配下拉选项、系统提示词和 SF Symbols 图标。</p>
         </div>
         <div class="pillar">
-          <span class="k">PRIVATE</span>
-          <h3>钥匙串存 Key，不要账号</h3>
-          <p>没有注册登录，也没有中转服务器；API Key 单独存进 macOS Keychain，配置只留在本机，想关掉的划词随时能关。</p>
+          <span class="k">APPS</span>
+          <h3>按一下 Tab，App 立刻在眼前</h3>
+          <p>任意时刻按 Tab 从 AI 切到 App 搜索，输入框里的文字自动带过去当查询词；中文名、拼音、驼峰缩写与模糊匹配都能命中，回车打开。</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 01 命令 ============ -->
-  <section class="section" id="commands">
+  <!-- ============ 01 AI 对话与指令 ============ -->
+  <section class="section" id="ai">
     <div class="container">
       <div class="sec-head" data-reveal>
-        <span class="eyebrow">01 / 命令 · COMMANDS</span>
-        <h2 class="sec-title">一个输入框，装下常用命令。</h2>
-        <p class="sec-sub">输入 / 弹出命令补全，↑↓ 选择、Tab 或回车采纳，每条命令都带着种类徽标：AI 指令、本地检索、本地计算、联网服务。无前缀直接回车会沿用上次使用的命令。</p>
-      </div>
-
-      <div class="cmd-board" data-reveal>
-        <div class="cmd-words" aria-label="内置命令">
-          <span class="solid">/translate</span><span class="outline">/prompt</span><span class="solid">/calc</span><span class="outline">/fx</span><span class="solid">/app</span>
-        </div>
-        <div class="cmd-side">
-          <p><b>命令即模式。</b>敲完 /前缀 就进入对应模式，输入框只留正文；点模式行的 ✕ 回到「直接对话」，首次启动也是直接对话，不会自动套用翻译。</p>
-        </div>
+        <span class="eyebrow">01 / AI 对话与指令 · ASK</span>
+        <h2 class="sec-title">AI 就在快捷键里。</h2>
+        <p class="sec-sub">不用打开浏览器，也不用切换窗口。按 ⌃⌥Space 唤出悬浮窗，直接打字回车就是一次对话；输入 / 选一条 AI 指令，翻译、提示词优化马上开始。</p>
       </div>
 
       <div class="cards" data-reveal>
         <div class="card">
+          <span class="k">CHAT · 直接对话</span>
+          <h3>直接对话</h3>
+          <p>没有前缀直接输入并回车，就是一次直接对话；首次启动默认也是「直接对话」，不会自动套用翻译。回答流式显示，随时可以停止，失败能重试。</p>
+        </div>
+        <div class="card">
           <span class="k">TRANSLATE · AI 指令</span>
           <h3><code>/translate</code> 文本翻译</h3>
-          <p>预置模板，默认目标语言「英语」，可在输入框上方切换；译文流式出现，一键复制。命令名和其他模板一样能在设置里改。</p>
+          <p>预置 AI 指令模板，默认目标语言「英语」，可在输入框上方切换；译文流式出现，一键复制。命令名和其他模板一样能在设置里改。</p>
         </div>
         <div class="card">
           <span class="k">PROMPT · AI 指令</span>
           <h3><code>/prompt</code> 提示词优化</h3>
           <p>把一句话描述改写成「角色 / 目标 / 约束 / 格式 / 质量标准」五段式结构化提示词，省去反复补要求。</p>
         </div>
-        <div class="card">
-          <span class="k">CALC · 本地计算</span>
-          <h3><code>/calc</code> 四则运算</h3>
-          <p>支持数字、括号与加减乘除，本机执行，不联网、不经过模型，回车就出结果。</p>
+      </div>
+
+      <div class="split">
+        <div class="split-text" data-reveal>
+          <span class="eyebrow">AI 结果 · MARKDOWN</span>
+          <h2 class="split-title">长回答，<br>也读得下去。</h2>
+          <p class="split-lead">
+            AI 的结果区按 Markdown 渲染：标题、列表、表格、代码块与脚注各有层级，代码高亮与引用块都不会糊成一整段。复制与写回仍然排在正文下方同一行。
+          </p>
+          <ul class="bullets">
+            <li><b>表格与代码块。</b><span> 多列表格对齐显示，代码按语言高亮。</span></li>
+            <li><b>提示块与脚注。</b><span> 引用、提示与脚注都有单独的样式，长文结构清楚。</span></li>
+            <li><b>复制与写回同一行。</b><span> 复制固定在行首，写回按钮与状态文案依次向右追加，不会让正文左边缘跳动。</span></li>
+          </ul>
         </div>
-        <div class="card">
-          <span class="k">FX · 联网服务</span>
-          <h3><code>/fx</code> 汇率换算</h3>
-          <p>选择源 / 目标币种并输入金额，联网读取公开汇率接口，本机完成解析与计算，不经过 AI 供应商。</p>
-        </div>
-        <div class="card">
-          <span class="k">APPS · 本地检索</span>
-          <h3>Tab 切到 App 搜索</h3>
-          <p>输入框里的文字自动带过去当查询词，中文名、拼音、驼峰缩写与模糊匹配都能命中；↑↓ 选择、回车打开，再按 Tab 回到 AI。</p>
-        </div>
-        <div class="card">
-          <span class="k">TEMPLATE · 自定义</span>
-          <h3><code>/&lt;模板名&gt;</code> 自定义模板</h3>
-          <p>命令名限小写字母与数字（1–20 字符）；正文支持 $INPUT、$DATE 与自定义 $KEY 变量，变量可配下拉选项，还能指定系统提示词和 SF Symbols 图标。</p>
+        <div class="split-media" data-reveal>
+          <div class="showcase showcase--tall">
+            <img src="../assets/img/bytheway/markdown.jpg" alt="ByTheWay 结果区 Markdown 渲染样本：标题、列表、表格、代码块与脚注" width="760" height="1500">
+          </div>
+          <p class="showcase-cap"><b>01</b> Markdown 结果：提示块、表格、代码高亮与脚注</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 02 划词 ============ -->
+  <!-- ============ 02 AI 指令模板 ============ -->
+  <section class="section" id="templates">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">02 / AI 指令模板 · TEMPLATES</span>
+        <h2 class="sec-title">把常用提示词，做成一条命令。</h2>
+        <p class="sec-sub">内置的 /translate 与 /prompt 本身就是模板。你也可以在 设置 → 指令模板 里新建自己的：起个命令名、写好提示词，下次敲 / 就能调用，不用每次重复粘贴。</p>
+      </div>
+
+      <div class="tpl-board" data-reveal>
+        <div class="tpl-card">
+          <span class="tpl-k">模板示例 · /weekly</span>
+          <p class="tpl-body">
+            把下面的内容整理成周报。<br>
+            风格：<em>$STYLE</em> · 日期：<em>$DATE</em><br>
+            原文：<em>$INPUT</em>
+          </p>
+          <div class="tpl-vars">
+            <span>$INPUT 用户输入</span>
+            <span>$STYLE 下拉选项：简洁 / 详细</span>
+            <span>$DATE 今天日期</span>
+          </div>
+        </div>
+        <div class="tpl-side">
+          <p>在输入框里敲 <b>/weekly</b>，模式行出现模板名与变量：有选项的变量（如 <b>$STYLE</b>）变成下拉选择，否则是自由输入框。正文、系统提示词与图标都在编辑器里改，模板跟着配置存在本机。</p>
+          <p class="note"><b>和内置指令同级：</b>自定义模板和 /translate、/prompt 一起出现在 / 命令列表里，同样带「AI 指令」种类徽标。</p>
+        </div>
+      </div>
+
+      <div class="cards cards--2" data-reveal>
+        <div class="card">
+          <span class="k">NAME · 命令名</span>
+          <h3>小写字母与数字，1–20 字符</h3>
+          <p>模板名就是命令名，比如 <code>/weekly</code>、<code>/rewrite</code>；敲 <code>/</code> 实时补全，↑↓ 选择、Tab 或回车采纳。</p>
+        </div>
+        <div class="card">
+          <span class="k">VARIABLES · 变量</span>
+          <h3>内置变量 + 自定义 $KEY</h3>
+          <p>正文支持 <code>$INPUT</code>（用户输入）、<code>$DATE</code>（今天日期），以及模板自定义的 <code>$KEY</code> 变量（大写字母开头，可含大写字母 / 数字 / 下划线）。</p>
+        </div>
+        <div class="card">
+          <span class="k">OPTIONS &amp; SYSTEM · 选项与系统提示词</span>
+          <h3>下拉选项和固定人设</h3>
+          <p>变量可配选项，有选项时在快速输入框里显示为下拉选择，否则是自由输入框。每个模板还能设置可选的系统提示词（编辑器里默认折叠，留空则用内置默认提示词）。</p>
+        </div>
+        <div class="card">
+          <span class="k">ICON · 图标</span>
+          <h3>给每条指令一个符号</h3>
+          <p>可为模板指定 SF Symbols 名称：点击编辑器里的图标方块挑预设，或直接填符号名；留空或符号不存在时回退默认图标。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 App 搜索 ============ -->
+  <section class="section" id="apps">
+    <div class="container">
+      <div class="split split--rev">
+        <div class="split-text" data-reveal>
+          <span class="eyebrow">03 / APP 搜索 · APPS</span>
+          <h2 class="split-title">按一下 Tab，<br>App 立刻在眼前。</h2>
+          <p class="split-lead">
+            不用切到启动台，也不用翻访达。任意时刻按 Tab 从 AI 切到 App 搜索，输入框里的文字会自动带过去当查询词；回车打开，再按 Tab 回到 AI，原来的命令还在。
+          </p>
+          <ul class="bullets">
+            <li><b>中文名、拼音、缩写都能搜。</b><span> 输入 微信、wechat、wx 或首字母缩写都能命中，也支持模糊匹配。</span></li>
+            <li><b>本地索引，不经过模型。</b><span> App 搜索完全在本机执行，不经过 AI，也无需先配置供应商；<code>/app</code> 命令入口保留。</span></li>
+            <li><b>键盘一气呵成。</b><span> ↑↓ 选择、回车打开；右键结果可以在访达中显示或拷贝路径；每次重新唤出窗口会回到默认模式。</span></li>
+          </ul>
+        </div>
+        <div class="split-media" data-reveal>
+          <div class="showcase showcase--panel">
+            <img src="../assets/img/bytheway/appsearch.jpg" alt="ByTheWay 的 App 搜索界面：输入「微信」同时命中微信与微信开发者工具" width="1240" height="640">
+          </div>
+          <p class="showcase-cap"><b>02</b> 搜索 App：中文名、拼音、缩写都能命中</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 划词命令 ============ -->
   <section class="section" id="selection">
     <div class="container">
       <div class="sec-head" data-reveal>
-        <span class="eyebrow">02 / 划词 · SELECTION</span>
-        <h2 class="sec-title">在别的应用里选中文字，<br>鼠标旁边就能接着做。</h2>
-        <p class="sec-sub">不用先切回 ByTheWay：在任意应用里拖选或双击选中文本，鼠标旁就会弹出命令菜单，AI 指令与联网命令排在一起。</p>
+        <span class="eyebrow">04 / 划词命令 · SELECTION</span>
+        <h2 class="sec-title">选中文字，<br>AI 指令就在鼠标旁边。</h2>
+        <p class="sec-sub">在别的应用里拖选或双击选中文本，鼠标旁就会弹出命令菜单：AI 指令（模板）与联网命令排在一起，点一下就能接着做。</p>
       </div>
 
       <div class="select-board" data-reveal>
@@ -618,12 +701,12 @@ code{ font-family: var(--mono); font-size: .9em; }
     </div>
   </section>
 
-  <!-- ============ 03 模型与供应商 ============ -->
+  <!-- ============ 05 模型与供应商 ============ -->
   <section class="section" id="models">
     <div class="container">
       <div class="split">
         <div class="split-text" data-reveal>
-          <span class="eyebrow">03 / 模型与供应商 · PROVIDERS</span>
+          <span class="eyebrow">05 / 模型与供应商 · PROVIDERS</span>
           <h2 class="split-title">用哪家模型，<br>你说了算。</h2>
           <p class="split-lead">
             两种接入方式并存：开箱即用的 HTTP 接口，或者直接复用你本机已经登录的 CLI。都从同一个悬浮窗出发，换供应商不用换工具。
@@ -640,52 +723,31 @@ code{ font-family: var(--mono); font-size: .9em; }
           <div class="showcase">
             <img src="../assets/img/bytheway/settings-light.jpg" alt="ByTheWay 设置页浅色外观：快捷键、外观、开机自启动与 AI 思考强度" width="1240" height="1130">
           </div>
-          <p class="showcase-cap"><b>01</b> 设置 · 通用：快捷键、外观与思考强度</p>
+          <p class="showcase-cap"><b>03</b> 设置 · 通用：快捷键、外观与思考强度</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 04 细节 ============ -->
+  <!-- ============ 06 细节 ============ -->
   <section class="section" id="details">
     <div class="container">
       <div class="sec-head" data-reveal>
-        <span class="eyebrow">04 / 细节 · DETAILS</span>
+        <span class="eyebrow">06 / 细节 · DETAILS</span>
         <h2 class="sec-title">用久了才会注意到的小地方。</h2>
-        <p class="sec-sub">从唤出到收起，从复制到写回，这些不写在宣传语里的东西，决定了它能不能变成每天顺手按下的那个快捷键。</p>
+        <p class="sec-sub">从唤出到收起，从流式输出到写回，这些不写在宣传语里的东西，决定了它能不能变成每天顺手按下的那个快捷键。</p>
       </div>
 
       <div class="detail-grid" data-reveal>
-        <div class="detail"><span class="n">D.01</span><h3>全局快捷键</h3><p>默认 ⌃⌥Space，任意应用下都能唤出；在设置里点一下键帽就能重录。菜单栏图标左键同样唤起，右键进设置或退出。</p></div>
-        <div class="detail"><span class="n">D.02</span><h3>失焦即收起</h3><p>Esc 关闭，点到别处自动隐藏；每次重新唤出都回到默认模式，不会让上次的 App 列表挡住下一次对话。</p></div>
+        <div class="detail"><span class="n">D.01</span><h3>流式输出与停止生成</h3><p>回答边生成边显示，随时可以停下；失败能重试，加载与错误状态都留在结果区里，不弹窗打断。</p></div>
+        <div class="detail"><span class="n">D.02</span><h3>无前缀沿用上次命令</h3><p>直接输入回车 = 沿用上次使用的命令；首次启动是「直接对话」，不会自动套用翻译。</p></div>
         <div class="detail"><span class="n">D.03</span><h3>写回原选区</h3><p>划词命令的结果可直接替换原选区或写入插入点；目标只读、选区已变更时不给写回，并把原因留在结果区。</p></div>
-        <div class="detail"><span class="n">D.04</span><h3>流式输出与停止生成</h3><p>回答边生成边显示，随时可以停下；失败能重试，加载与错误状态都留在结果区里，不弹窗打断。</p></div>
-        <div class="detail"><span class="n">D.05</span><h3>可关闭的划词</h3><p>设置 → 划词 可以关闭划词菜单或更换搜索引擎；自定义搜索地址缺 %s 时当场提示，执行时回退默认地址。</p></div>
-        <div class="detail"><span class="n">D.06</span><h3>API Key 进钥匙串</h3><p>API Key 单独存 macOS Keychain；供应商元数据、模板、快捷键与外观走 UserDefaults，偏好设置里看不到明文 key。</p></div>
-        <div class="detail"><span class="n">D.07</span><h3>深浅外观</h3><p>外观可选跟随系统、浅色或深色，输入区与结果区保持同一套视觉，切换即时生效。</p></div>
-        <div class="detail"><span class="n">D.08</span><h3>无前缀沿用上次命令</h3><p>直接输入回车 = 沿用上次使用的命令；首次启动是「直接对话」，不会自动套用翻译。</p></div>
-        <div class="detail"><span class="n">D.09</span><h3>命令种类一目了然</h3><p>每条命令按固定种类标注：AI 指令、本地检索、本地计算、联网服务、系统操作，一眼分清会不会联网、走不走模型。</p></div>
-      </div>
-
-      <div class="split split--rev" style="margin-top: clamp(40px, 5vw, 64px);">
-        <div class="split-text" data-reveal>
-          <span class="eyebrow">04 / 渲染 · MARKDOWN</span>
-          <h2 class="split-title">长回答，<br>也读得下去。</h2>
-          <p class="split-lead">
-            结果区按 Markdown 渲染：标题、列表、表格、代码块与脚注各有层级，代码高亮与引用块都不会糊成一整段。复制与写回仍然排在正文下方同一行。
-          </p>
-          <ul class="bullets">
-            <li><b>表格与代码块。</b><span> 多列表格对齐显示，代码按语言高亮。</span></li>
-            <li><b>提示块与脚注。</b><span> 引用、提示与脚注都有单独的样式，长文结构清楚。</span></li>
-            <li><b>复制与写回同一行。</b><span> 复制固定在行首，写回按钮与状态文案依次向右追加，不会让正文左边缘跳动。</span></li>
-          </ul>
-        </div>
-        <div class="split-media" data-reveal>
-          <div class="showcase showcase--tall">
-            <img src="../assets/img/bytheway/markdown.jpg" alt="ByTheWay 结果区 Markdown 渲染样本：标题、列表、表格、代码块与脚注" width="760" height="1500">
-          </div>
-          <p class="showcase-cap"><b>02</b> Markdown 结果：提示块、表格、代码高亮与脚注</p>
-        </div>
+        <div class="detail"><span class="n">D.04</span><h3>全局快捷键</h3><p>默认 ⌃⌥Space，任意应用下都能唤出；在设置里点一下键帽就能重录。菜单栏图标左键同样唤起，右键进设置或退出。</p></div>
+        <div class="detail"><span class="n">D.05</span><h3>失焦即收起</h3><p>Esc 关闭，点到别处自动隐藏；每次重新唤出都回到默认模式，不会让上次的 App 列表挡住下一次对话。</p></div>
+        <div class="detail"><span class="n">D.06</span><h3>命令种类一目了然</h3><p>每条命令按固定种类标注：AI 指令、本地检索、本地计算、联网服务、系统操作，一眼分清会不会联网、走不走模型。</p></div>
+        <div class="detail"><span class="n">D.07</span><h3>可关闭的划词</h3><p>设置 → 划词 可以关闭划词菜单或更换搜索引擎；自定义搜索地址缺 %s 时当场提示，执行时回退默认地址。</p></div>
+        <div class="detail"><span class="n">D.08</span><h3>API Key 进钥匙串</h3><p>API Key 单独存 macOS Keychain；供应商元数据、模板、快捷键与外观走 UserDefaults，偏好设置里看不到明文 key。</p></div>
+        <div class="detail"><span class="n">D.09</span><h3>本地命令也在</h3><p><code>/calc</code> 四则运算与 <code>/fx</code> 汇率换算同样是内置命令：本机计算，不经过 AI 供应商，随手算一下不用等模型。</p></div>
       </div>
     </div>
   </section>
@@ -701,11 +763,11 @@ code{ font-family: var(--mono); font-size: .9em; }
     </div>
   </section>
 
-  <!-- ============ 05 隐私与边界 ============ -->
+  <!-- ============ 隐私与边界 ============ -->
   <section class="section" id="privacy" style="padding-top: 0;">
     <div class="container">
       <div class="privacy" data-reveal>
-        <span class="eyebrow">05 / 隐私与边界 · PRIVACY</span>
+        <span class="eyebrow">隐私与边界 · PRIVACY</span>
         <h3 style="margin-top: 12px;">你的 Key 和文字，<em>不经过中间人。</em></h3>
         <p class="privacy-lead">
           ByTheWay 没有账号系统，也没有自己的中转服务器。AI 请求由你的 Mac 直接发给你选定的供应商，或者交给你本机的 CLI；App 搜索和本地计算完全离线。
@@ -724,7 +786,7 @@ code{ font-family: var(--mono); font-size: .9em; }
             <p>只在需要时联网：AI 供应商、汇率换算读取的公开汇率接口、以及你点的搜索或链接。发给供应商的内容以对方隐私政策为准。</p>
           </div>
         </div>
-        <p class="privacy-foot">权限说明：划词命令需要通过辅助功能权限读取其他应用的选中文本，因此 App Sandbox 关闭；不授予这项权限时，快捷键唤出、翻译、模板、本地计算与汇率换算仍然可用。</p>
+        <p class="privacy-foot">权限说明：划词命令需要通过辅助功能权限读取其他应用的选中文本，因此 App Sandbox 关闭；不授予这项权限时，快捷键唤出、AI 对话与指令、模板、App 搜索与本地计算仍然可用。</p>
       </div>
     </div>
   </section>
@@ -739,9 +801,9 @@ code{ font-family: var(--mono); font-size: .9em; }
       </div>
       <div class="gallery" data-reveal>
         <button type="button"><img src="../assets/img/bytheway/translate.jpg" alt="ByTheWay 悬浮窗执行 /translate 翻译" width="1600" height="1000"><span class="cap"><b>01</b><span>翻译 /translate：流式译文</span></span></button>
-        <button type="button" class="is-contain"><img src="../assets/img/bytheway/currency-pickers.jpg" alt="ByTheWay 汇率换算浮窗，源与目标币种选择器" width="1240" height="820"><span class="cap"><b>02</b><span>汇率换算 /fx：币种与金额</span></span></button>
-        <button type="button"><img src="../assets/img/bytheway/calc.jpg" alt="ByTheWay 本地计算浮窗：/calc (12+8)*3 得到 60" width="1600" height="1000"><span class="cap"><b>03</b><span>本地计算 /calc：本机出结果</span></span></button>
-        <button type="button"><img src="../assets/img/bytheway/panel.jpg" alt="ByTheWay 直接对话空态浮窗" width="1600" height="1000"><span class="cap"><b>04</b><span>直接对话：居中悬浮窗</span></span></button>
+        <button type="button" class="is-contain"><img src="../assets/img/bytheway/appsearch.jpg" alt="ByTheWay 按 Tab 切换到的 App 搜索界面" width="1240" height="640"><span class="cap"><b>02</b><span>App 搜索：中文名与缩写命中</span></span></button>
+        <button type="button"><img src="../assets/img/bytheway/panel.jpg" alt="ByTheWay 直接对话空态浮窗" width="1600" height="1000"><span class="cap"><b>03</b><span>直接对话：居中悬浮窗</span></span></button>
+        <button type="button"><img src="../assets/img/bytheway/calc.jpg" alt="ByTheWay 本地计算浮窗：/calc (12+8)*3 得到 60" width="1600" height="1000"><span class="cap"><b>04</b><span>本地计算 /calc：本机出结果</span></span></button>
         <button type="button" class="is-contain"><img src="../assets/img/bytheway/settings-light.jpg" alt="ByTheWay 设置页浅色外观" width="1240" height="1130"><span class="cap"><b>05</b><span>设置 · 浅色</span></span></button>
         <button type="button" class="is-contain"><img src="../assets/img/bytheway/settings-dark.jpg" alt="ByTheWay 设置页深色外观" width="1240" height="1130"><span class="cap"><b>06</b><span>设置 · 深色</span></span></button>
       </div>
@@ -760,29 +822,34 @@ code{ font-family: var(--mono); font-size: .9em; }
           <li><dt>平台</dt><dd>macOS 13 及以上</dd></li>
           <li><dt>形态</dt><dd>菜单栏常驻（无 Dock 图标）；全局快捷键默认 ⌃⌥Space</dd></li>
           <li><dt>开发</dt><dd>原生 Swift · SwiftUI · AppKit</dd></li>
-          <li><dt>命令</dt><dd>/translate · /prompt · /calc · /fx · /app · 自定义模板 · 划词命令</dd></li>
+          <li><dt>AI</dt><dd>直接对话 · /translate · /prompt · 自定义指令模板 · 思考强度四档</dd></li>
+          <li><dt>搜索</dt><dd>Tab 切到 App 搜索（/app 入口保留）；本地索引，不经过 AI</dd></li>
+          <li><dt>其他命令</dt><dd>/calc 本地计算 · /fx 汇率换算 · 划词命令与写回</dd></li>
           <li><dt>供应商</dt><dd>HTTP（OpenAI 兼容）与本地 CLI（Claude Code / Codex CLI）</dd></li>
-          <li><dt>思考强度</dt><dd>自动 / 低 / 中 / 高；自动档按输入与场景解析</dd></li>
           <li><dt>存储</dt><dd>UserDefaults 存配置；API Key 单独存 macOS Keychain</dd></li>
           <li><dt>权限</dt><dd>划词命令需辅助功能权限；App Sandbox 关闭</dd></li>
           <li><dt>外观</dt><dd>跟随系统 · 浅色 · 深色</dd></li>
         </ul>
         <div class="faq">
           <div>
+            <h3>可以直接和 AI 对话吗？</h3>
+            <p>可以。唤出悬浮窗后不输入前缀，直接打字回车就是「直接对话」；也可以输入 /translate、/prompt 或自己的模板命令，让 AI 按固定提示词处理文本。</p>
+          </div>
+          <div>
+            <h3>自定义指令模板怎么用？</h3>
+            <p>在 设置 → 指令模板 新建模板：命令名限小写字母与数字（1–20 字符），正文里写 $INPUT、$DATE 或自定义 $KEY 变量，按需给变量配下拉选项、系统提示词与图标。之后在输入框敲 / 就会出现在命令列表里。</p>
+          </div>
+          <div>
             <h3>必须配置 AI 供应商才能用吗？</h3>
-            <p>不必须。App 搜索、本地计算 /calc、汇率换算 /fx 都不经过 AI；翻译、提示词优化和直接对话才需要先添加一个 HTTP 供应商，或选本地 CLI。</p>
+            <p>不必须。App 搜索、本地计算 /calc、汇率换算 /fx 都不经过 AI；直接对话、翻译、提示词优化和自定义 AI 模板需要先添加一个 HTTP 供应商，或选本地 CLI。</p>
           </div>
           <div>
             <h3>用本地 CLI 要填 API Key 吗？</h3>
             <p>不用。Claude Code 与 Codex CLI 使用本机已经登录的账号，ByTheWay 只负责调用命令行并流式读取输出，不读取也不保存它们的凭据文件。</p>
           </div>
           <div>
-            <h3>划词命令需要什么权限？</h3>
-            <p>需要在「系统设置 → 隐私与安全性 → 辅助功能」里勾选 ByTheWay，用于读取其他应用的选中文本，以及写回时替换原选区。只读网页或只读文本不会给写回按钮；不授予也不影响快捷键唤出和其他命令。</p>
-          </div>
-          <div>
-            <h3>API Key 和我的输入存在哪里？</h3>
-            <p>API Key 单独存在 macOS Keychain；模板、快捷键、外观等配置走 UserDefaults。没有账号、没有统计 SDK，也没有 ByTheWay 自己的服务器。</p>
+            <h3>划词命令需要什么权限？API Key 存在哪里？</h3>
+            <p>划词需要在「系统设置 → 隐私与安全性 → 辅助功能」里勾选 ByTheWay，用于读取其他应用的选中文本与写回原选区；不授予也不影响快捷键唤出、AI 对话、模板和 App 搜索。API Key 单独存 macOS Keychain，其余配置走 UserDefaults。</p>
           </div>
         </div>
       </div>
