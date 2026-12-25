@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ByTheWay — macOS 菜单栏 AI 快速输入工具 · 快捷键一按，随时问、随手用 | onlywsx</title>
+<meta name="description" content="ByTheWay 是常驻 macOS 菜单栏的 AI 快速输入工具：按 ⌃⌥Space 唤出居中悬浮窗，/translate 翻译、/prompt 优化提示词、/calc 本地计算、/fx 汇率换算，Tab 切到本地 App 搜索，还能在其他应用里划词执行并写回原选区。">
+<meta name="theme-color" content="#f7f4ef">
+<link rel="icon" href="../assets/img/bytheway/icon.png">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+:root{
+  color-scheme: light;
+  --bg: #f7f4ef;
+  --bg-2: #eee8de;
+  --card: #ffffff;
+  --ink: #1a1714;
+  --muted: #6b655d;
+  --soft: #938b80;
+  --border: #e9e2d7;
+  --border-2: #d9cfc0;
+  --accent: #d97757;
+  --accent-deep: #b4532e;
+  --accent-soft: #fbeee7;
+  --butter: #f4c95d;
+  --sage: #7aa88a;
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.16,1,.3,1);
+  --shadow-sm: 0 1px 2px rgba(26,23,20,.04), 0 8px 24px rgba(26,23,20,.05);
+  --shadow-lg: 0 30px 70px rgba(60,38,24,.14), 0 8px 20px rgba(26,23,20,.06);
+  --radius: 20px;
+}
+*,*::before,*::after{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+body{
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; line-height: 1.7;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img{ max-width: 100%; height: auto; display: block; }
+a{ color: inherit; text-decoration: none; }
+h1,h2,h3,h4,p,ul,ol,figure,blockquote{ margin: 0; }
+ul,ol{ padding: 0; list-style: none; }
+code{ font-family: var(--mono); font-size: .9em; }
+::selection{ background: var(--accent); color: #fff; }
+:focus-visible{ outline: 2px solid var(--accent-deep); outline-offset: 3px; border-radius: 6px; }
+
+.container{ width: 100%; max-width: 1128px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.mono{ font-family: var(--mono); }
+
+.js [data-reveal]{ opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.js [data-reveal].is-in{ opacity: 1; transform: none; }
+
+/* ============ Nav ============ */
+.nav{
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(247,244,239,.84);
+  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  backdrop-filter: saturate(1.4) blur(16px);
+  border-bottom: 1px solid rgba(26,23,20,.07);
+}
+.nav-inner{ height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.nav-brand{ display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15px; letter-spacing: -.02em; white-space: nowrap; }
+.nav-home{ display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 500; transition: color .25s; }
+.nav-home:hover{ color: var(--ink); }
+.nav-divider{ color: var(--border-2); }
+.nav-title{ display: inline-flex; align-items: center; gap: 9px; color: var(--ink); }
+.nav-brand img{ width: 24px; height: 24px; border-radius: 7px; box-shadow: 0 2px 6px rgba(26,23,20,.18); }
+.nav-links{ display: flex; gap: clamp(10px, 1.8vw, 24px); font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.nav-links a{ padding: 6px 0; transition: color .25s; white-space: nowrap; }
+.nav-links a:hover, .nav-links a.is-active{ color: var(--ink); }
+.nav-cta{
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  background: var(--ink); color: #fff; border-radius: 999px;
+  padding: 8px 15px; font-size: 12.5px; font-weight: 600; line-height: 1.2;
+  transition: transform .3s var(--ease), background .3s;
+}
+.nav-cta:hover{ background: #2e2822; transform: translateY(-1px); }
+
+/* ============ Buttons ============ */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  height: 48px; padding: 0 24px; border-radius: 999px;
+  font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap;
+  transition: transform .3s var(--ease), box-shadow .3s, background .3s, border-color .3s;
+}
+.btn-primary{ background: var(--ink); color: #fff; box-shadow: 0 10px 24px rgba(26,23,20,.2); }
+.btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 14px 30px rgba(26,23,20,.26); background: #2e2822; }
+.btn-ghost{ background: var(--card); color: var(--ink); border: 1px solid var(--border); }
+.btn-ghost:hover{ transform: translateY(-2px); border-color: var(--border-2); box-shadow: var(--shadow-sm); }
+.btn .arr{ display: inline-block; transition: transform .3s var(--ease); }
+.btn:hover .arr{ transform: translateX(3px); }
+
+/* ============ Hero ============ */
+.hero{ position: relative; padding: clamp(44px, 6vw, 76px) 0 0; text-align: center; overflow: hidden; }
+.hero::before{
+  content: ""; position: absolute; inset: -120px 0 auto; height: 620px; pointer-events: none;
+  background:
+    radial-gradient(46% 58% at 50% 18%, rgba(217,119,87,.16), transparent 70%),
+    radial-gradient(30% 40% at 82% 8%, rgba(244,201,93,.18), transparent 70%);
+}
+.hero .container{ position: relative; }
+.hero-badge{
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--accent-deep); background: var(--accent-soft); border: 1px solid #f2d5c6;
+  padding: 6px 12px; border-radius: 999px;
+}
+.hero-badge i{ width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.hero-icon{
+  width: clamp(76px, 8vw, 96px); height: auto; margin: 22px auto 0; border-radius: 23%;
+  box-shadow: 0 18px 38px rgba(217,119,87,.26), 0 4px 10px rgba(26,23,20,.12);
+}
+.hero-title{
+  margin: 22px auto 0; max-width: 15em;
+  font-size: clamp(32px, 5vw, 58px); font-weight: 900; letter-spacing: -.045em; line-height: 1.16;
+}
+.hero-title .hl{ color: var(--accent-deep); }
+.hero-sub{
+  margin: 18px auto 0; max-width: 36em;
+  color: var(--muted); font-size: clamp(15px, 1.35vw, 17.5px); line-height: 1.85;
+}
+.hero-cta{ display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+.hero-meta{
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px;
+  margin-top: 18px; font-size: 13px; color: var(--soft);
+}
+.hero-meta li{ display: inline-flex; align-items: center; gap: 18px; }
+.hero-meta li + li::before{ content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--border-2); }
+
+/* Hero showcase */
+.hero-showcase{ position: relative; margin-top: clamp(34px, 5vw, 52px); padding-bottom: clamp(24px, 5vw, 56px); }
+.shot-card{
+  position: relative; background: var(--card); border: 1px solid var(--border);
+  border-radius: clamp(18px, 2.2vw, 26px); padding: clamp(8px, 1.2vw, 14px);
+  box-shadow: var(--shadow-lg); text-align: left;
+}
+.shot-card img{ border-radius: clamp(10px, 1.4vw, 16px); width: 100%; }
+.hero-shot{ transform: perspective(1800px) rotateX(1.2deg); transform-origin: center top; }
+.hero-float{
+  position: absolute; right: -3%; bottom: 2%; width: 36%;
+  padding: 9px; border-radius: 18px; background: #fff;
+  border: 1px solid var(--border); box-shadow: 0 26px 54px rgba(60,38,24,.24);
+  transform: rotate(1.5deg);
+}
+.hero-float img{ border-radius: 10px; }
+.hero-float figcaption{
+  display: flex; align-items: center; gap: 6px; padding: 8px 4px 2px;
+  font-family: var(--mono); font-size: 10.5px; color: var(--soft); letter-spacing: .02em; line-height: 1.5;
+}
+.hero-float figcaption b{ color: var(--accent-deep); font-weight: 600; flex: none; }
+.hero-tag{
+  position: absolute; left: 4%; top: -15px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--ink); color: #fff; border-radius: 999px;
+  padding: 9px 15px; font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: .04em;
+  box-shadow: 0 12px 26px rgba(26,23,20,.25);
+}
+.hero-tag i{ width: 7px; height: 7px; border-radius: 50%; background: var(--butter); display: inline-block; }
+
+/* ============ Sections ============ */
+.section{ padding: clamp(64px, 8vw, 104px) 0 0; }
+.section .split:first-child{ margin-top: 0; }
+.sec-head{ text-align: center; max-width: 760px; margin: 0 auto; }
+.eyebrow{
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent-deep);
+}
+.eyebrow::before{ content: ""; width: 16px; height: 1.5px; background: currentColor; opacity: .6; }
+.sec-title{ margin-top: 12px; font-size: clamp(26px, 3.6vw, 40px); font-weight: 900; letter-spacing: -.04em; line-height: 1.22; }
+.sec-sub{ margin: 14px auto 0; max-width: 40em; color: var(--muted); font-size: 15.5px; line-height: 1.85; }
+
+/* Pillars */
+.pillars{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: clamp(32px, 4.4vw, 48px); text-align: left; }
+.pillar{
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: clamp(22px, 2.4vw, 28px); box-shadow: var(--shadow-sm);
+  transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+.pillar:hover{ transform: translateY(-4px); box-shadow: 0 18px 40px rgba(60,38,24,.1); }
+.pillar .k{ font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--accent-deep); }
+.pillar h3{ margin-top: 12px; font-size: clamp(17px, 1.7vw, 20px); font-weight: 800; letter-spacing: -.02em; line-height: 1.35; }
+.pillar p{ margin-top: 8px; color: var(--muted); font-size: 14.5px; line-height: 1.8; }
+
+/* Split */
+.split{ display: grid; grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr); gap: clamp(28px, 4.6vw, 60px); align-items: center; margin-top: clamp(40px, 5vw, 64px); }
+.split--rev .split-text{ order: 2; }
+.split--rev .split-media{ order: 1; }
+.split-text .eyebrow{ text-align: left; }
+.split-title{ margin-top: 12px; font-size: clamp(25px, 3.2vw, 36px); font-weight: 900; letter-spacing: -.04em; line-height: 1.25; }
+.split-lead{ margin-top: 14px; color: var(--muted); font-size: 15.5px; line-height: 1.85; }
+.bullets{ margin-top: 20px; display: grid; gap: 11px; }
+.bullets li{ position: relative; padding-left: 22px; font-size: 14.5px; line-height: 1.75; color: var(--ink); }
+.bullets li::before{
+  content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent-soft); border: 2px solid var(--accent);
+}
+.bullets li b{ font-weight: 700; }
+.bullets li span{ color: var(--muted); }
+.note{
+  margin-top: 20px; padding: 12px 15px; border-radius: 12px;
+  background: #fdf7f1; border: 1px solid #f0dfd0;
+  font-size: 13px; line-height: 1.75; color: #855a42;
+}
+.note b{ color: var(--accent-deep); font-weight: 600; }
+
+.showcase{ background: var(--card); border: 1px solid var(--border); border-radius: clamp(18px, 2vw, 24px); padding: clamp(8px, 1.1vw, 13px); box-shadow: var(--shadow-lg); }
+.showcase > img{ border-radius: clamp(10px, 1.2vw, 14px); width: 100%; }
+.showcase--tall{ max-width: 420px; margin: 0 auto; padding: clamp(8px, 1vw, 12px); }
+.showcase--tall img{ width: auto; max-height: 620px; margin: 0 auto; border-radius: 12px; }
+.showcase-stack{ display: grid; gap: clamp(8px, 1vw, 12px); }
+.showcase-stack img{ border-radius: clamp(10px, 1.2vw, 14px); width: 100%; }
+.showcase-cap{
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 10px 6px 2px; font-family: var(--mono); font-size: 11px; color: var(--soft); line-height: 1.6;
+}
+.showcase-cap b{ color: var(--accent-deep); font-weight: 600; flex: none; }
+
+/* Command poster */
+.cmd-board{
+  margin-top: clamp(36px, 4.6vw, 52px);
+  background: var(--card); border: 1px solid var(--border); border-radius: clamp(20px, 2.4vw, 28px);
+  padding: clamp(26px, 4vw, 52px); box-shadow: var(--shadow-sm);
+  display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,.75fr); gap: clamp(20px, 3vw, 48px); align-items: center;
+}
+.cmd-words{ display: flex; flex-wrap: wrap; gap: 4px 16px; font-family: var(--mono); font-weight: 700; letter-spacing: -.05em; line-height: 1.08; font-size: clamp(28px, 4.2vw, 54px); }
+.cmd-words .solid{ color: var(--ink); }
+.cmd-words .outline{ color: transparent; -webkit-text-stroke: 1.5px #c3b7a6; }
+.cmd-side p{ color: var(--muted); font-size: 14.5px; line-height: 1.85; }
+.cmd-side b{ color: var(--ink); font-weight: 700; }
+
+/* Selection board */
+.select-board{
+  margin-top: clamp(32px, 4.4vw, 48px);
+  background: var(--card); border: 1px solid var(--border); border-radius: clamp(20px, 2.4vw, 28px);
+  padding: clamp(26px, 4vw, 52px); box-shadow: var(--shadow-sm);
+  display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr); gap: clamp(24px, 3.6vw, 52px); align-items: center;
+}
+.select-flow{ display: grid; gap: 10px; }
+.select-step{
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; border-radius: 16px; border: 1px solid var(--border); background: var(--bg);
+  font-size: clamp(15px, 1.6vw, 18px); font-weight: 700; letter-spacing: -.02em; line-height: 1.45;
+}
+.select-step b{
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 12px; font-weight: 700;
+  background: var(--accent-soft); color: var(--accent-deep);
+}
+.select-step.is-hot{ border-color: #efd2c1; background: #fff8f3; }
+.select-arrow{ display: block; padding-left: 32px; color: var(--border-2); font-family: var(--mono); font-size: 14px; line-height: 1; }
+.select-side p{ color: var(--muted); font-size: 14.5px; line-height: 1.85; }
+.select-side b{ color: var(--ink); font-weight: 700; }
+.select-side .note{ margin-top: 16px; }
+
+/* Generic card grids */
+.cards{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: clamp(32px, 4vw, 46px); }
+.cards--4{ grid-template-columns: repeat(4, minmax(0,1fr)); }
+.cards--2{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+.card{
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+  padding: clamp(20px, 2.1vw, 26px); box-shadow: var(--shadow-sm);
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+.card:hover{ transform: translateY(-3px); box-shadow: 0 16px 34px rgba(60,38,24,.09); }
+.card .k{ font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-deep); }
+.card h3{ margin-top: 10px; font-size: clamp(15.5px, 1.4vw, 17.5px); font-weight: 800; letter-spacing: -.015em; line-height: 1.4; }
+.card h3 code{
+  font-family: var(--mono); font-size: .86em; font-weight: 600; letter-spacing: -.02em;
+  background: var(--accent-soft); color: var(--accent-deep); border-radius: 6px; padding: 1px 6px;
+}
+.card p{ margin-top: 7px; color: var(--muted); font-size: 13.8px; line-height: 1.8; }
+.card p code{ font-family: var(--mono); font-size: .9em; color: var(--ink); }
+
+.detail-grid{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: clamp(32px, 4vw, 46px); }
+.detail{
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px 22px; box-shadow: 0 1px 2px rgba(26,23,20,.03);
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+.detail:hover{ transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+.detail .n{ font-family: var(--mono); font-size: 10.5px; color: var(--accent-deep); font-weight: 600; letter-spacing: .06em; }
+.detail h3{ margin-top: 8px; font-size: 16px; font-weight: 800; letter-spacing: -.015em; }
+.detail p{ margin-top: 6px; color: var(--muted); font-size: 13.5px; line-height: 1.78; }
+
+/* Stats */
+.stats{
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0;
+  margin-top: clamp(44px, 5.4vw, 64px); padding: 26px 0;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.stats li{ padding: 0 clamp(16px, 2.6vw, 32px); }
+.stats li:first-child{ padding-left: 0; }
+.stats li + li{ border-left: 1px solid var(--border); }
+.stats .num{ font-size: clamp(30px, 3.8vw, 42px); font-weight: 900; letter-spacing: -.045em; line-height: 1.15; }
+.stats .num em{ font-style: normal; color: var(--accent-deep); }
+.stats .label{ margin-top: 6px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+
+/* Privacy */
+.privacy{
+  margin-top: clamp(36px, 4.6vw, 52px);
+  background: var(--card); border: 1px solid var(--border); border-radius: clamp(20px, 2.4vw, 28px);
+  padding: clamp(28px, 4.4vw, 56px); box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden; text-align: center;
+}
+.privacy::before{
+  content: ""; position: absolute; right: -140px; top: -160px; width: 420px; height: 420px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(217,119,87,.18), transparent 65%); pointer-events: none;
+}
+.privacy > *{ position: relative; }
+.privacy h3{ font-size: clamp(24px, 3.2vw, 38px); font-weight: 900; letter-spacing: -.04em; line-height: 1.25; }
+.privacy h3 em{ font-style: normal; color: var(--accent-deep); }
+.privacy-lead{ margin: 14px auto 0; max-width: 38em; color: var(--muted); font-size: 15px; line-height: 1.85; }
+.privacy-grid{
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px 32px;
+  margin-top: 30px; padding-top: 28px; border-top: 1px solid var(--border); text-align: left;
+}
+.privacy-grid h4{ font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-deep); }
+.privacy-grid p{ margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.privacy-grid p b{ color: var(--ink); font-weight: 700; }
+.privacy-foot{ margin-top: 22px; padding-top: 16px; border-top: 1px dashed var(--border); font-size: 12.5px; color: var(--soft); line-height: 1.8; text-align: left; }
+
+/* Gallery */
+.gallery{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: clamp(32px, 4vw, 46px); }
+.gallery button{
+  appearance: none; font: inherit; text-align: left; cursor: zoom-in; color: inherit;
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+  padding: 8px 8px 4px; box-shadow: var(--shadow-sm);
+  transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+.gallery button:hover{ transform: translateY(-4px); box-shadow: 0 18px 40px rgba(60,38,24,.12); }
+.gallery img{ width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; }
+.gallery button.is-contain img{ object-fit: contain; background: var(--bg-2); }
+.gallery .cap{
+  display: flex; align-items: baseline; gap: 8px; padding: 10px 6px 10px;
+  font-size: 13px; font-weight: 500; color: var(--ink);
+}
+.gallery .cap b{ font-family: var(--mono); font-size: 11px; color: var(--accent-deep); font-weight: 600; }
+
+/* Specs + FAQ */
+.spec-wrap{ display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(28px, 4vw, 56px); margin-top: clamp(32px, 4vw, 46px); align-items: start; }
+.spec-list{ border-top: 1px solid var(--border); }
+.spec-list li{ display: grid; grid-template-columns: 86px minmax(0,1fr); gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+.spec-list dt{ font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.spec-list dd{ margin: 0; font-size: 14px; line-height: 1.7; font-weight: 500; }
+.faq{ display: grid; gap: 20px; }
+.faq h3{ font-size: 15.5px; font-weight: 800; letter-spacing: -.015em; line-height: 1.5; }
+.faq p{ margin-top: 5px; color: var(--muted); font-size: 13.8px; line-height: 1.8; }
+
+/* Next */
+.next{ margin-top: clamp(64px, 8vw, 104px); }
+.next-card{
+  display: flex; align-items: center; gap: clamp(16px, 2.6vw, 28px);
+  background: var(--card); border: 1px solid var(--border); border-radius: clamp(20px, 2.4vw, 26px);
+  padding: clamp(20px, 2.8vw, 32px); box-shadow: var(--shadow-sm);
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.next-card:hover{ transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.next-icon{ width: clamp(56px, 6vw, 72px); height: auto; border-radius: 22%; flex: none; box-shadow: 0 10px 24px rgba(224,81,44,.24); }
+.next-copy{ min-width: 0; }
+.next-kicker{ font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.next-name{ margin-top: 6px; font-size: clamp(22px, 2.8vw, 32px); font-weight: 900; letter-spacing: -.035em; line-height: 1.15; }
+.next-desc{ margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+.next-arrow{
+  margin-left: auto; flex: none; width: 48px; height: 48px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border-2); font-size: 20px; color: var(--ink);
+  transition: transform .45s var(--ease), background .3s, color .3s, border-color .3s;
+}
+.next-card:hover .next-arrow{ transform: translateX(5px); background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* Footer */
+.footer{ margin-top: clamp(56px, 6vw, 80px); padding: 26px 0 40px; border-top: 1px solid var(--border); }
+.footer-inner{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; font-size: 12.5px; color: var(--soft); }
+.footer-links{ display: flex; flex-wrap: wrap; gap: 18px; }
+.footer a{ color: var(--muted); transition: color .25s; }
+.footer a:hover{ color: var(--ink); }
+
+/* Lightbox */
+.lightbox{ border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100vw; height: 100vh; margin: 0; }
+.lightbox::backdrop{ background: rgba(18,15,12,.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.lb-inner{ width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(16px, 4vw, 44px); gap: 14px; }
+.lb-inner img{ max-width: min(1000px, 100%); max-height: 78vh; width: auto; height: auto; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.5); background: #fff; }
+.lb-bar{ width: min(1000px, 100%); display: flex; align-items: center; justify-content: space-between; gap: 16px; color: rgba(255,255,255,.82); font-size: 13px; }
+.lb-btns{ display: flex; gap: 8px; }
+.lb-btns button{
+  appearance: none; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px; padding: 7px 14px; font-size: 12px; cursor: pointer; font-family: var(--sans);
+  transition: background .25s;
+}
+.lb-btns button:hover{ background: rgba(255,255,255,.24); }
+
+/* ============ Responsive ============ */
+@media (max-width: 980px){
+  .pillars{ grid-template-columns: 1fr; }
+  .split, .spec-wrap, .cmd-board, .select-board{ grid-template-columns: 1fr; gap: 28px; }
+  .split--rev .split-text{ order: 0; }
+  .split--rev .split-media{ order: 0; }
+  .cards, .cards--4{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .detail-grid{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .privacy-grid{ grid-template-columns: 1fr; gap: 18px; }
+  .stats{ grid-template-columns: 1fr; }
+  .stats li{ padding: 14px 0; }
+  .stats li + li{ border-left: 0; border-top: 1px solid var(--border); }
+  .gallery{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .hero-float{ position: relative; right: auto; bottom: auto; width: auto; margin: -18px 12px 0; transform: none; }
+  .hero-showcase{ padding-bottom: 0; }
+}
+@media (max-width: 720px){
+  .nav-links{ display: none; }
+  .nav-inner{ height: 56px; }
+  .hero-cta .btn{ height: 46px; padding: 0 20px; font-size: 14.5px; }
+  .cards, .cards--4, .cards--2{ grid-template-columns: 1fr; }
+  .detail-grid{ grid-template-columns: 1fr; }
+  .gallery{ grid-template-columns: 1fr; }
+  .next-arrow{ width: 40px; height: 40px; }
+  .next-desc{ display: none; }
+  .footer-inner{ justify-content: center; text-align: center; }
+}
+@media (max-width: 480px){
+  .hero-tag{ left: 12px; top: -13px; font-size: 10.5px; padding: 7px 12px; }
+  .gallery .cap{ font-size: 12.5px; }
+  .select-step{ padding: 12px 14px; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *,*::before,*::after{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .js [data-reveal]{ opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <div class="nav-brand">
+      <a class="nav-home" href="../index.html">← onlywsx</a>
+      <span class="nav-divider" aria-hidden="true">/</span>
+      <a class="nav-title" href="#top">
+        <img src="../assets/img/bytheway/icon.png" alt="ByTheWay 图标" width="24" height="24">
+        <span>ByTheWay</span>
+      </a>
+    </div>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#commands">命令</a>
+      <a href="#selection">划词</a>
+      <a href="#models">模型</a>
+      <a href="#details">细节</a>
+      <a href="#privacy">隐私</a>
+      <a href="#gallery">图集</a>
+    </nav>
+    <a class="nav-cta" href="#gallery">查看图集</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ Hero ============ -->
+  <section class="hero">
+    <div class="container">
+      <span class="hero-badge"><i></i>W.03 · macOS App · Swift + AppKit</span>
+      <img class="hero-icon" src="../assets/img/bytheway/icon.png" alt="ByTheWay 应用图标：白底圆角方块与陶土色三颗星芒" width="96" height="96">
+      <h1 class="hero-title">快捷键一按，<br><span class="hl">随时问、随手用</span>。</h1>
+      <p class="hero-sub">
+        ByTheWay 是常驻 macOS 菜单栏的 AI 快速输入工具。按 <code>⌃⌥Space</code> 唤出屏幕中央的悬浮窗：翻译、优化提示词、四则运算、汇率换算、搜 App 都在同一个输入框里；在其他应用选中文字，鼠标旁还能直接划词执行。
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#commands">查看功能 <span class="arr">↓</span></a>
+        <a class="btn btn-ghost" href="#gallery">先看界面 <span class="arr">↓</span></a>
+      </div>
+      <ul class="hero-meta">
+        <li>macOS 13 及以上</li>
+        <li>常驻菜单栏 · 无 Dock 图标</li>
+        <li>原生 Swift · SwiftUI + AppKit</li>
+        <li>API Key 存进钥匙串</li>
+      </ul>
+
+      <div class="hero-showcase" data-reveal>
+        <span class="hero-tag"><i></i>⌃⌥Space 唤出 · 输入 / 唤起命令 · Tab 搜 App</span>
+        <figure class="shot-card hero-shot">
+          <img src="../assets/img/bytheway/translate.jpg" alt="ByTheWay 在桌面中央的悬浮窗中执行 /translate，把 helloworld 流式翻译成「你好」" width="1600" height="1000">
+        </figure>
+        <figure class="hero-float">
+          <img src="../assets/img/bytheway/currency.jpg" alt="ByTheWay 的汇率换算浮窗：100 美元 ≈ 669.198 人民币" width="1240" height="816">
+          <figcaption><b>FX</b> 汇率换算是联网命令，不经过 AI 供应商</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 三个核心 ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="pillars" data-reveal>
+        <div class="pillar">
+          <span class="k">SUMMON</span>
+          <h3>一个快捷键，随叫随到</h3>
+          <p>常驻菜单栏，点击图标或按默认的 <code>⌃⌥Space</code> 就能唤出居中悬浮窗；Esc 关闭、点到别处自动隐藏，不打断手头的事。</p>
+        </div>
+        <div class="pillar">
+          <span class="k">COMMANDS</span>
+          <h3>命令即模式，输入即切换</h3>
+          <p>输入 <code>/</code> 实时补全命令，前缀敲完就收进模式行，输入框只留正文。翻译、提示词、计算、汇率、模板都在同一个框里完成。</p>
+        </div>
+        <div class="pillar">
+          <span class="k">PRIVATE</span>
+          <h3>钥匙串存 Key，不要账号</h3>
+          <p>没有注册登录，也没有中转服务器；API Key 单独存进 macOS Keychain，配置只留在本机，想关掉的划词随时能关。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 命令 ============ -->
+  <section class="section" id="commands">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">01 / 命令 · COMMANDS</span>
+        <h2 class="sec-title">一个输入框，装下常用命令。</h2>
+        <p class="sec-sub">输入 / 弹出命令补全，↑↓ 选择、Tab 或回车采纳，每条命令都带着种类徽标：AI 指令、本地检索、本地计算、联网服务。无前缀直接回车会沿用上次使用的命令。</p>
+      </div>
+
+      <div class="cmd-board" data-reveal>
+        <div class="cmd-words" aria-label="内置命令">
+          <span class="solid">/translate</span><span class="outline">/prompt</span><span class="solid">/calc</span><span class="outline">/fx</span><span class="solid">/app</span>
+        </div>
+        <div class="cmd-side">
+          <p><b>命令即模式。</b>敲完 /前缀 就进入对应模式，输入框只留正文；点模式行的 ✕ 回到「直接对话」，首次启动也是直接对话，不会自动套用翻译。</p>
+        </div>
+      </div>
+
+      <div class="cards" data-reveal>
+        <div class="card">
+          <span class="k">TRANSLATE · AI 指令</span>
+          <h3><code>/translate</code> 文本翻译</h3>
+          <p>预置模板，默认目标语言「英语」，可在输入框上方切换；译文流式出现，一键复制。命令名和其他模板一样能在设置里改。</p>
+        </div>
+        <div class="card">
+          <span class="k">PROMPT · AI 指令</span>
+          <h3><code>/prompt</code> 提示词优化</h3>
+          <p>把一句话描述改写成「角色 / 目标 / 约束 / 格式 / 质量标准」五段式结构化提示词，省去反复补要求。</p>
+        </div>
+        <div class="card">
+          <span class="k">CALC · 本地计算</span>
+          <h3><code>/calc</code> 四则运算</h3>
+          <p>支持数字、括号与加减乘除，本机执行，不联网、不经过模型，回车就出结果。</p>
+        </div>
+        <div class="card">
+          <span class="k">FX · 联网服务</span>
+          <h3><code>/fx</code> 汇率换算</h3>
+          <p>选择源 / 目标币种并输入金额，联网读取公开汇率接口，本机完成解析与计算，不经过 AI 供应商。</p>
+        </div>
+        <div class="card">
+          <span class="k">APPS · 本地检索</span>
+          <h3>Tab 切到 App 搜索</h3>
+          <p>输入框里的文字自动带过去当查询词，中文名、拼音、驼峰缩写与模糊匹配都能命中；↑↓ 选择、回车打开，再按 Tab 回到 AI。</p>
+        </div>
+        <div class="card">
+          <span class="k">TEMPLATE · 自定义</span>
+          <h3><code>/&lt;模板名&gt;</code> 自定义模板</h3>
+          <p>命令名限小写字母与数字（1–20 字符）；正文支持 $INPUT、$DATE 与自定义 $KEY 变量，变量可配下拉选项，还能指定系统提示词和 SF Symbols 图标。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 划词 ============ -->
+  <section class="section" id="selection">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">02 / 划词 · SELECTION</span>
+        <h2 class="sec-title">在别的应用里选中文字，<br>鼠标旁边就能接着做。</h2>
+        <p class="sec-sub">不用先切回 ByTheWay：在任意应用里拖选或双击选中文本，鼠标旁就会弹出命令菜单，AI 指令与联网命令排在一起。</p>
+      </div>
+
+      <div class="select-board" data-reveal>
+        <div class="select-flow">
+          <span class="select-step"><b>1</b>在其他应用里选中文字</span>
+          <span class="select-arrow" aria-hidden="true">↓</span>
+          <span class="select-step is-hot"><b>2</b>鼠标旁弹出命令菜单</span>
+          <span class="select-arrow" aria-hidden="true">↓</span>
+          <span class="select-step"><b>3</b>点命令，主窗口被唤起并立即执行</span>
+        </div>
+        <div class="select-side">
+          <p><b>AI 指令（模板）和联网命令</b>会按你的模板与设置列出来；「复制」「搜索」是即时动作，点完就结束，不会打开主窗口。首次使用需要在系统设置里给 ByTheWay 打开辅助功能权限，也可以在 <b>设置 → 划词</b> 里整个关掉。</p>
+          <p class="note"><b>写回原选区：</b>划词命令返回结果后，可以把结果写回原来的可编辑区域，或插入到目标应用的插入点。</p>
+        </div>
+      </div>
+
+      <div class="cards cards--2" data-reveal>
+        <div class="card">
+          <span class="k">COPY · 即时动作</span>
+          <h3>复制</h3>
+          <p>把选中文本写入剪贴板，光标旁短暂提示「已复制」，不打开主窗口。</p>
+        </div>
+        <div class="card">
+          <span class="k">SEARCH · 即时动作</span>
+          <h3>用你习惯的搜索引擎</h3>
+          <p>默认浏览器直接打开结果页。内置百度、Google、Bing、DuckDuckGo、搜狗、360、知乎、B站、淘宝、GitHub、YouTube、维基百科；选「自定义…」可以用任意带 <code>%s</code> 的地址，菜单里的命令名也会跟着引擎变（如「百度搜索」）。</p>
+        </div>
+        <div class="card">
+          <span class="k">LINK · 链接识别</span>
+          <h3>选中链接时，变成「打开链接」</h3>
+          <p>选区整段就是 <code>http://</code> / <code>https://</code> 链接，或不带协议但被系统识别为网址的域名（如 github.com/apple/swift）时，点击直接用默认浏览器打开；<code>ftp://</code> 与邮箱地址不算链接，夹带正文或多条链接时仍按普通文本搜索。</p>
+        </div>
+        <div class="card">
+          <span class="k">WRITEBACK · 写回</span>
+          <h3>结果写回原选区</h3>
+          <p>结果来自划词命令、已经完整返回，且目标可编辑时，结果区会出现写回按钮，直接替换原选区或写入插入点。只读网页、只读文本、选区已变更或原应用已退出时，不提供写回并直接说明原因。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 模型与供应商 ============ -->
+  <section class="section" id="models">
+    <div class="container">
+      <div class="split">
+        <div class="split-text" data-reveal>
+          <span class="eyebrow">03 / 模型与供应商 · PROVIDERS</span>
+          <h2 class="split-title">用哪家模型，<br>你说了算。</h2>
+          <p class="split-lead">
+            两种接入方式并存：开箱即用的 HTTP 接口，或者直接复用你本机已经登录的 CLI。都从同一个悬浮窗出发，换供应商不用换工具。
+          </p>
+          <ul class="bullets">
+            <li><b>HTTP（OpenAI 兼容）。</b><span> 内置 OpenAI、DeepSeek、Moonshot Kimi、通义千问、智谱 GLM、火山方舟、腾讯混元、MiniMax、Gemini、OpenRouter、硅基流动、Ollama、LM Studio 等预设，也能填自定义地址与模型。</span></li>
+            <li><b>本地 CLI。</b><span> 支持 Claude Code 与 Codex CLI，用本机已登录的账号，流式读取输出，支持取消与超时；不读取也不保存它们的凭据文件。</span></li>
+            <li><b>思考强度四档。</b><span> 自动 / 低 / 中 / 高，默认「自动」：按划词、图片、输入长度、是否模板命令等信号解析；HTTP 映射为请求参数，CLI 映射为 <code>--effort</code> 等命令行开关。</span></li>
+            <li><b>流式与重试。</b><span> SSE 流式显示，加载、错误状态、停止生成、失败重试都在结果区里完成。</span></li>
+          </ul>
+          <p class="note"><b>Keychain：</b>供应商 API Key 单独存入 macOS Keychain，设置里不保存明文；旧版本存过的明文 key 会自动迁移并清除。</p>
+        </div>
+        <div class="split-media" data-reveal>
+          <div class="showcase">
+            <img src="../assets/img/bytheway/settings-light.jpg" alt="ByTheWay 设置页浅色外观：快捷键、外观、开机自启动与 AI 思考强度" width="1240" height="1130">
+          </div>
+          <p class="showcase-cap"><b>01</b> 设置 · 通用：快捷键、外观与思考强度</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 细节 ============ -->
+  <section class="section" id="details">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">04 / 细节 · DETAILS</span>
+        <h2 class="sec-title">用久了才会注意到的小地方。</h2>
+        <p class="sec-sub">从唤出到收起，从复制到写回，这些不写在宣传语里的东西，决定了它能不能变成每天顺手按下的那个快捷键。</p>
+      </div>
+
+      <div class="detail-grid" data-reveal>
+        <div class="detail"><span class="n">D.01</span><h3>全局快捷键</h3><p>默认 ⌃⌥Space，任意应用下都能唤出；在设置里点一下键帽就能重录。菜单栏图标左键同样唤起，右键进设置或退出。</p></div>
+        <div class="detail"><span class="n">D.02</span><h3>失焦即收起</h3><p>Esc 关闭，点到别处自动隐藏；每次重新唤出都回到默认模式，不会让上次的 App 列表挡住下一次对话。</p></div>
+        <div class="detail"><span class="n">D.03</span><h3>写回原选区</h3><p>划词命令的结果可直接替换原选区或写入插入点；目标只读、选区已变更时不给写回，并把原因留在结果区。</p></div>
+        <div class="detail"><span class="n">D.04</span><h3>流式输出与停止生成</h3><p>回答边生成边显示，随时可以停下；失败能重试，加载与错误状态都留在结果区里，不弹窗打断。</p></div>
+        <div class="detail"><span class="n">D.05</span><h3>可关闭的划词</h3><p>设置 → 划词 可以关闭划词菜单或更换搜索引擎；自定义搜索地址缺 %s 时当场提示，执行时回退默认地址。</p></div>
+        <div class="detail"><span class="n">D.06</span><h3>API Key 进钥匙串</h3><p>API Key 单独存 macOS Keychain；供应商元数据、模板、快捷键与外观走 UserDefaults，偏好设置里看不到明文 key。</p></div>
+        <div class="detail"><span class="n">D.07</span><h3>深浅外观</h3><p>外观可选跟随系统、浅色或深色，输入区与结果区保持同一套视觉，切换即时生效。</p></div>
+        <div class="detail"><span class="n">D.08</span><h3>无前缀沿用上次命令</h3><p>直接输入回车 = 沿用上次使用的命令；首次启动是「直接对话」，不会自动套用翻译。</p></div>
+        <div class="detail"><span class="n">D.09</span><h3>命令种类一目了然</h3><p>每条命令按固定种类标注：AI 指令、本地检索、本地计算、联网服务、系统操作，一眼分清会不会联网、走不走模型。</p></div>
+      </div>
+
+      <div class="split split--rev" style="margin-top: clamp(40px, 5vw, 64px);">
+        <div class="split-text" data-reveal>
+          <span class="eyebrow">04 / 渲染 · MARKDOWN</span>
+          <h2 class="split-title">长回答，<br>也读得下去。</h2>
+          <p class="split-lead">
+            结果区按 Markdown 渲染：标题、列表、表格、代码块与脚注各有层级，代码高亮与引用块都不会糊成一整段。复制与写回仍然排在正文下方同一行。
+          </p>
+          <ul class="bullets">
+            <li><b>表格与代码块。</b><span> 多列表格对齐显示，代码按语言高亮。</span></li>
+            <li><b>提示块与脚注。</b><span> 引用、提示与脚注都有单独的样式，长文结构清楚。</span></li>
+            <li><b>复制与写回同一行。</b><span> 复制固定在行首，写回按钮与状态文案依次向右追加，不会让正文左边缘跳动。</span></li>
+          </ul>
+        </div>
+        <div class="split-media" data-reveal>
+          <div class="showcase showcase--tall">
+            <img src="../assets/img/bytheway/markdown.jpg" alt="ByTheWay 结果区 Markdown 渲染样本：标题、列表、表格、代码块与脚注" width="760" height="1500">
+          </div>
+          <p class="showcase-cap"><b>02</b> Markdown 结果：提示块、表格、代码高亮与脚注</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 统计 ============ -->
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <ul class="stats" data-reveal>
+        <li><div class="num">0 <em>个账号</em></div><div class="label">不用注册登录，配置只留在本机，API Key 单独进钥匙串。</div></li>
+        <li><div class="num">4 <em>档思考</em></div><div class="label">自动 / 低 / 中 / 高，按输入和场景自动挑档，也可以手动指定。</div></li>
+        <li><div class="num">2 <em>类供应商</em></div><div class="label">HTTP（OpenAI 兼容）与本地 CLI；内置 13 个搜索引擎可换。</div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 05 隐私与边界 ============ -->
+  <section class="section" id="privacy" style="padding-top: 0;">
+    <div class="container">
+      <div class="privacy" data-reveal>
+        <span class="eyebrow">05 / 隐私与边界 · PRIVACY</span>
+        <h3 style="margin-top: 12px;">你的 Key 和文字，<em>不经过中间人。</em></h3>
+        <p class="privacy-lead">
+          ByTheWay 没有账号系统，也没有自己的中转服务器。AI 请求由你的 Mac 直接发给你选定的供应商，或者交给你本机的 CLI；App 搜索和本地计算完全离线。
+        </p>
+        <div class="privacy-grid">
+          <div>
+            <h4>凭据</h4>
+            <p><b>API Key 单独进钥匙串。</b>明文 key 不落在偏好设置里；旧版本存过的明文 key 会自动迁移并清除。</p>
+          </div>
+          <div>
+            <h4>数据</h4>
+            <p><b>配置只存在本机。</b>供应商元数据、指令模板、快捷键与外观走 UserDefaults；没有统计 SDK，也没有云端同步。</p>
+          </div>
+          <div>
+            <h4>网络</h4>
+            <p>只在需要时联网：AI 供应商、汇率换算读取的公开汇率接口、以及你点的搜索或链接。发给供应商的内容以对方隐私政策为准。</p>
+          </div>
+        </div>
+        <p class="privacy-foot">权限说明：划词命令需要通过辅助功能权限读取其他应用的选中文本，因此 App Sandbox 关闭；不授予这项权限时，快捷键唤出、翻译、模板、本地计算与汇率换算仍然可用。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 图集 ============ -->
+  <section class="section" id="gallery" style="padding-top: clamp(48px, 6vw, 76px);">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">06 / 图集 · GALLERY</span>
+        <h2 class="sec-title">看一眼真实界面。</h2>
+        <p class="sec-sub">真实运行截图，点击可放大。</p>
+      </div>
+      <div class="gallery" data-reveal>
+        <button type="button"><img src="../assets/img/bytheway/translate.jpg" alt="ByTheWay 悬浮窗执行 /translate 翻译" width="1600" height="1000"><span class="cap"><b>01</b><span>翻译 /translate：流式译文</span></span></button>
+        <button type="button" class="is-contain"><img src="../assets/img/bytheway/currency-pickers.jpg" alt="ByTheWay 汇率换算浮窗，源与目标币种选择器" width="1240" height="820"><span class="cap"><b>02</b><span>汇率换算 /fx：币种与金额</span></span></button>
+        <button type="button"><img src="../assets/img/bytheway/calc.jpg" alt="ByTheWay 本地计算浮窗：/calc (12+8)*3 得到 60" width="1600" height="1000"><span class="cap"><b>03</b><span>本地计算 /calc：本机出结果</span></span></button>
+        <button type="button"><img src="../assets/img/bytheway/panel.jpg" alt="ByTheWay 直接对话空态浮窗" width="1600" height="1000"><span class="cap"><b>04</b><span>直接对话：居中悬浮窗</span></span></button>
+        <button type="button" class="is-contain"><img src="../assets/img/bytheway/settings-light.jpg" alt="ByTheWay 设置页浅色外观" width="1240" height="1130"><span class="cap"><b>05</b><span>设置 · 浅色</span></span></button>
+        <button type="button" class="is-contain"><img src="../assets/img/bytheway/settings-dark.jpg" alt="ByTheWay 设置页深色外观" width="1240" height="1130"><span class="cap"><b>06</b><span>设置 · 深色</span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 规格与问题 ============ -->
+  <section class="section" id="specs" style="padding-top: clamp(48px, 6vw, 76px);">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">规格与说明 · SPECS</span>
+        <h2 class="sec-title">你可能想先知道的事。</h2>
+      </div>
+      <div class="spec-wrap" data-reveal>
+        <ul class="spec-list">
+          <li><dt>平台</dt><dd>macOS 13 及以上</dd></li>
+          <li><dt>形态</dt><dd>菜单栏常驻（无 Dock 图标）；全局快捷键默认 ⌃⌥Space</dd></li>
+          <li><dt>开发</dt><dd>原生 Swift · SwiftUI · AppKit</dd></li>
+          <li><dt>命令</dt><dd>/translate · /prompt · /calc · /fx · /app · 自定义模板 · 划词命令</dd></li>
+          <li><dt>供应商</dt><dd>HTTP（OpenAI 兼容）与本地 CLI（Claude Code / Codex CLI）</dd></li>
+          <li><dt>思考强度</dt><dd>自动 / 低 / 中 / 高；自动档按输入与场景解析</dd></li>
+          <li><dt>存储</dt><dd>UserDefaults 存配置；API Key 单独存 macOS Keychain</dd></li>
+          <li><dt>权限</dt><dd>划词命令需辅助功能权限；App Sandbox 关闭</dd></li>
+          <li><dt>外观</dt><dd>跟随系统 · 浅色 · 深色</dd></li>
+        </ul>
+        <div class="faq">
+          <div>
+            <h3>必须配置 AI 供应商才能用吗？</h3>
+            <p>不必须。App 搜索、本地计算 /calc、汇率换算 /fx 都不经过 AI；翻译、提示词优化和直接对话才需要先添加一个 HTTP 供应商，或选本地 CLI。</p>
+          </div>
+          <div>
+            <h3>用本地 CLI 要填 API Key 吗？</h3>
+            <p>不用。Claude Code 与 Codex CLI 使用本机已经登录的账号，ByTheWay 只负责调用命令行并流式读取输出，不读取也不保存它们的凭据文件。</p>
+          </div>
+          <div>
+            <h3>划词命令需要什么权限？</h3>
+            <p>需要在「系统设置 → 隐私与安全性 → 辅助功能」里勾选 ByTheWay，用于读取其他应用的选中文本，以及写回时替换原选区。只读网页或只读文本不会给写回按钮；不授予也不影响快捷键唤出和其他命令。</p>
+          </div>
+          <div>
+            <h3>API Key 和我的输入存在哪里？</h3>
+            <p>API Key 单独存在 macOS Keychain；模板、快捷键、外观等配置走 UserDefaults。没有账号、没有统计 SDK，也没有 ByTheWay 自己的服务器。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 下一个作品 ============ -->
+  <div class="container next">
+    <a class="next-card" href="onlyplayer.html" data-reveal>
+      <img class="next-icon" src="../assets/img/onlyplayer/icon.png" alt="OnlyPlayer 图标" width="72" height="72">
+      <div class="next-copy">
+        <p class="next-kicker">另一个作品 · W.01 · macOS App</p>
+        <p class="next-name">OnlyPlayer</p>
+        <p class="next-desc">什么都能播，一键投到电视。为 macOS 打造的本地视频播放器：FFmpeg 内置、ASS 字幕、DLNA / Chromecast / Roku 投屏。</p>
+      </div>
+      <span class="next-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>onlywsx © 2026 · ByTheWay</span>
+    <div class="footer-links">
+      <a href="../index.html">← 返回作品集</a>
+      <a href="../index.html#works">更多作品 →</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ 灯箱 ============ -->
+<dialog class="lightbox" id="lightbox" aria-label="图片预览">
+  <div class="lb-inner">
+    <img id="lb-img" src="../assets/img/bytheway/translate.jpg" alt="">
+    <div class="lb-bar">
+      <span id="lb-cap"></span>
+      <div class="lb-btns">
+        <button type="button" id="lb-prev">← 上一张</button>
+        <button type="button" id="lb-next">下一张 →</button>
+        <button type="button" id="lb-close">关闭 ✕</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  var items = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+  }
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  var dialog = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-cap');
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.gallery button'));
+  var shots = buttons.map(function (btn) {
+    var img = btn.querySelector('img');
+    var cap = btn.querySelector('.cap').textContent.replace(/\s+/g, ' ').trim();
+    return { src: img.getAttribute('src'), alt: img.getAttribute('alt'), cap: cap };
+  });
+  var idx = 0;
+
+  function render(i) {
+    if (!shots.length) return;
+    idx = (i + shots.length) % shots.length;
+    lbImg.src = shots[idx].src;
+    lbImg.alt = shots[idx].alt;
+    lbCap.textContent = shots[idx].cap;
+  }
+  function open(i) {
+    render(i);
+    if (dialog.showModal) { dialog.showModal(); } else { dialog.setAttribute('open', ''); }
+  }
+  function close() {
+    if (dialog.close) { dialog.close(); } else { dialog.removeAttribute('open'); }
+  }
+  buttons.forEach(function (btn, i) { btn.addEventListener('click', function () { open(i); }); });
+  document.getElementById('lb-prev').addEventListener('click', function () { render(idx - 1); });
+  document.getElementById('lb-next').addEventListener('click', function () { render(idx + 1); });
+  document.getElementById('lb-close').addEventListener('click', close);
+  dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!dialog.hasAttribute('open')) return;
+    if (e.key === 'ArrowLeft') render(idx - 1);
+    if (e.key === 'ArrowRight') render(idx + 1);
+  });
+})();
+</script>
+</body>
+</html>

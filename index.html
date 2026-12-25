@@ -301,6 +301,19 @@ ul, ol{ padding: 0; list-style: none; }
 }
 .stage--blue img{ width: 100%; border-radius: 14px; box-shadow: 0 18px 36px rgba(6, 12, 44, .4); }
 .stage--blue img:nth-child(2){ margin-top: clamp(16px, 3vw, 40px); }
+.stage--clay{
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgba(217, 119, 87, .42), transparent 56%),
+    radial-gradient(90% 80% at 0% 100%, rgba(244, 201, 93, .16), transparent 55%),
+    #221a15;
+  box-shadow: 0 34px 70px rgba(63, 35, 22, .28);
+}
+.stage--clay .main{
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .45);
+  width: 100%;
+}
+.stage--clay .stage-row img{ aspect-ratio: 16 / 10; object-fit: cover; object-position: center; }
 
 /* ============================================================
    About
@@ -478,10 +491,10 @@ ul, ol{ padding: 0; list-style: none; }
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
       <ul>
-        <li>OnlyPlayer</li><li>macOS 视频播放器</li><li>M3U8 Downloader</li><li>Android HLS 下载</li><li>更多作品在路上</li><li>本地优先</li><li>零追踪</li><li>不要账号</li>
+        <li>OnlyPlayer</li><li>macOS 视频播放器</li><li>M3U8 Downloader</li><li>Android HLS 下载</li><li>ByTheWay</li><li>macOS 菜单栏 AI 助手</li><li>更多作品在路上</li><li>本地优先</li><li>零追踪</li><li>不要账号</li>
       </ul>
       <ul>
-        <li>OnlyPlayer</li><li>macOS 视频播放器</li><li>M3U8 Downloader</li><li>Android HLS 下载</li><li>更多作品在路上</li><li>本地优先</li><li>零追踪</li><li>不要账号</li>
+        <li>OnlyPlayer</li><li>macOS 视频播放器</li><li>M3U8 Downloader</li><li>Android HLS 下载</li><li>ByTheWay</li><li>macOS 菜单栏 AI 助手</li><li>更多作品在路上</li><li>本地优先</li><li>零追踪</li><li>不要账号</li>
       </ul>
     </div>
   </div>
@@ -563,6 +576,42 @@ ul, ol{ padding: 0; list-style: none; }
           <div class="stage stage--blue">
             <img src="assets/img/m3u8/01_detect.jpg" alt="M3U8 Downloader 在网页中嗅探到 M3U8 流并列出清晰度" width="720" height="1280">
             <img src="assets/img/m3u8/02_download.jpg" alt="M3U8 Downloader 下载队列，显示分片进度与实时速度" width="720" height="1280">
+          </div>
+        </div>
+      </article>
+
+      <!-- W.03 ByTheWay -->
+      <article class="work" data-reveal>
+        <div class="work-copy">
+          <div class="work-meta">
+            <span class="work-id">W.03</span>
+            <span class="sep"></span>
+            <span>macOS App</span>
+            <span class="sep"></span>
+            <span>Swift · AppKit</span>
+          </div>
+          <div class="work-title">
+            <img src="assets/img/bytheway/icon.png" alt="ByTheWay 图标" width="76" height="76">
+            <h3>ByTheWay</h3>
+          </div>
+          <p class="work-tagline">快捷键一按，随时问、随手用。</p>
+          <p class="work-desc">
+            常驻 macOS 菜单栏的 AI 快速输入工具。默认按 ⌃⌥Space 唤出居中悬浮窗：/translate 翻译、/prompt 优化提示词、/calc 本地计算、/fx 汇率换算，Tab 切到本地 App 搜索；在其他应用里选中文字还能划词执行，并把结果写回原选区。
+          </p>
+          <ul class="tags">
+            <li>macOS 13+</li><li>常驻菜单栏</li><li>划词命令 · 写回原选区</li><li>Keychain 存 Key</li>
+          </ul>
+          <div class="work-cta">
+            <a class="work-link" href="works/bytheway.html">查看作品落地页 <span>→</span></a>
+          </div>
+        </div>
+        <div class="work-visual">
+          <div class="stage stage--clay">
+            <img class="main" src="assets/img/bytheway/translate.jpg" alt="ByTheWay 悬浮窗执行 /translate，把 helloworld 翻译成「你好」" width="1600" height="1000">
+            <div class="stage-row">
+              <img src="assets/img/bytheway/currency.jpg" alt="ByTheWay 汇率换算浮窗：100 美元 ≈ 669.198 人民币" width="1240" height="816">
+              <img src="assets/img/bytheway/settings-light.jpg" alt="ByTheWay 设置页：快捷键、外观与思考强度" width="1240" height="1130">
+            </div>
           </div>
         </div>
       </article>
