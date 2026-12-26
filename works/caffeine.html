@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caffeine — macOS 菜单栏防睡眠工具 · 合上盖子，任务也别停 | onlywsx</title>
+<meta name="description" content="Caffeine 是轻量的 macOS 菜单栏防睡眠工具：咖啡豆图标一键保持唤醒，支持 5 分钟到 5 小时定时；22 款 coding agent 开工时自动防睡眠，合盖也能继续运行，还能按电源适配器与电量阈值自动启停。">
+<meta name="theme-color" content="#f6f1e8">
+<link rel="icon" href="../assets/img/caffeine/icon.png">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+:root{
+  color-scheme: light;
+  --bg: #f6f1e8;
+  --bg-2: #ece3d4;
+  --card: #fffdfa;
+  --ink: #1d150f;
+  --muted: #6c5f52;
+  --soft: #978873;
+  --border: #e8dccb;
+  --border-2: #d6c4ad;
+  --accent: #b96a2e;
+  --accent-deep: #8a4a1d;
+  --accent-soft: #f7e8d5;
+  --butter: #e8b254;
+  --sage: #7aa88a;
+  --espresso: #1c120c;
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.16,1,.3,1);
+  --shadow-sm: 0 1px 2px rgba(29,21,15,.04), 0 8px 24px rgba(29,21,15,.05);
+  --shadow-lg: 0 30px 70px rgba(60,38,24,.16), 0 8px 20px rgba(29,21,15,.06);
+  --radius: 20px;
+}
+*,*::before,*::after{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+body{
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; line-height: 1.7;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img{ max-width: 100%; height: auto; display: block; }
+a{ color: inherit; text-decoration: none; }
+h1,h2,h3,h4,p,ul,ol,figure,blockquote{ margin: 0; }
+ul,ol{ padding: 0; list-style: none; }
+code{ font-family: var(--mono); font-size: .9em; }
+::selection{ background: var(--accent); color: #fff; }
+:focus-visible{ outline: 2px solid var(--accent-deep); outline-offset: 3px; border-radius: 6px; }
+
+.container{ width: 100%; max-width: 1128px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.mono{ font-family: var(--mono); }
+
+.js [data-reveal]{ opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.js [data-reveal].is-in{ opacity: 1; transform: none; }
+
+/* ============ Nav ============ */
+.nav{
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(246,241,232,.86);
+  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  backdrop-filter: saturate(1.4) blur(16px);
+  border-bottom: 1px solid rgba(29,21,15,.07);
+}
+.nav-inner{ height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.nav-brand{ display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15px; letter-spacing: -.02em; white-space: nowrap; }
+.nav-home{ display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 500; transition: color .25s; }
+.nav-home:hover{ color: var(--ink); }
+.nav-divider{ color: var(--border-2); }
+.nav-title{ display: inline-flex; align-items: center; gap: 9px; color: var(--ink); }
+.nav-brand img{ width: 24px; height: 24px; border-radius: 7px; box-shadow: 0 2px 6px rgba(29,21,15,.2); }
+.nav-links{ display: flex; gap: clamp(10px, 1.8vw, 24px); font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.nav-links a{ padding: 6px 0; transition: color .25s; white-space: nowrap; }
+.nav-links a:hover, .nav-links a.is-active{ color: var(--ink); }
+.nav-cta{
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  background: var(--ink); color: #fff; border-radius: 999px;
+  padding: 8px 15px; font-size: 12.5px; font-weight: 600; line-height: 1.2;
+  transition: transform .3s var(--ease), background .3s;
+}
+.nav-cta:hover{ background: #33251b; transform: translateY(-1px); }
+
+/* ============ Buttons ============ */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  height: 48px; padding: 0 24px; border-radius: 999px;
+  font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap;
+  transition: transform .3s var(--ease), box-shadow .3s, background .3s, border-color .3s;
+}
+.btn-primary{ background: var(--ink); color: #fff; box-shadow: 0 10px 24px rgba(29,21,15,.2); }
+.btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 14px 30px rgba(29,21,15,.26); background: #33251b; }
+.btn-ghost{ background: var(--card); color: var(--ink); border: 1px solid var(--border); }
+.btn-ghost:hover{ transform: translateY(-2px); border-color: var(--border-2); box-shadow: var(--shadow-sm); }
+.btn .arr{ display: inline-block; transition: transform .3s var(--ease); }
+.btn:hover .arr{ transform: translateX(3px); }
+
+/* ============ Hero ============ */
+.hero{ position: relative; padding: clamp(44px, 6vw, 76px) 0 0; text-align: center; overflow: hidden; }
+.hero::before{
+  content: ""; position: absolute; inset: -120px 0 auto; height: 640px; pointer-events: none;
+  background:
+    radial-gradient(46% 58% at 50% 16%, rgba(185,106,46,.18), transparent 70%),
+    radial-gradient(30% 40% at 84% 8%, rgba(232,178,84,.22), transparent 70%);
+}
+.hero .container{ position: relative; }
+.hero-badge{
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--accent-deep); background: var(--accent-soft); border: 1px solid #efd7bd;
+  padding: 6px 12px; border-radius: 999px;
+}
+.hero-badge i{ width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.hero-icon{
+  width: clamp(76px, 8vw, 96px); height: auto; margin: 22px auto 0; border-radius: 23%;
+  box-shadow: 0 18px 38px rgba(60,34,16,.3), 0 4px 10px rgba(29,21,15,.14);
+}
+.hero-title{
+  margin: 22px auto 0; max-width: 16em;
+  font-size: clamp(32px, 5vw, 58px); font-weight: 900; letter-spacing: -.045em; line-height: 1.16;
+}
+.hero-title .hl{ color: var(--accent-deep); }
+.hero-sub{
+  margin: 18px auto 0; max-width: 38em;
+  color: var(--muted); font-size: clamp(15px, 1.35vw, 17.5px); line-height: 1.85;
+}
+.hero-sub code{ color: var(--ink); background: rgba(255,255,255,.6); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
+.hero-cta{ display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+.hero-meta{
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px;
+  margin-top: 18px; font-size: 13px; color: var(--soft);
+}
+.hero-meta li{ display: inline-flex; align-items: center; gap: 18px; }
+.hero-meta li + li::before{ content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--border-2); }
+
+/* Hero showcase — espresso stage with real menu popups */
+.hero-showcase{ position: relative; margin-top: clamp(34px, 5vw, 52px); padding-bottom: clamp(20px, 4vw, 40px); }
+.hero-tag{
+  position: absolute; left: 4%; top: -15px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--ink); color: #fff; border-radius: 999px;
+  padding: 9px 15px; font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: .04em;
+  box-shadow: 0 12px 26px rgba(29,21,15,.25);
+}
+.hero-tag i{ width: 7px; height: 7px; border-radius: 50%; background: var(--butter); display: inline-block; }
+.hero-stage{
+  position: relative; overflow: hidden; text-align: left;
+  border-radius: clamp(20px, 2.4vw, 28px);
+  padding: clamp(26px, 3.6vw, 46px) clamp(20px, 3.4vw, 44px) clamp(26px, 3.4vw, 40px);
+  background:
+    radial-gradient(64% 78% at 84% 6%, rgba(232,178,84,.36), transparent 62%),
+    radial-gradient(58% 70% at 4% 98%, rgba(185,106,46,.34), transparent 60%),
+    linear-gradient(150deg, #2b1b12 0%, #1b110b 100%);
+  box-shadow: 0 34px 70px rgba(45,26,14,.3), 0 8px 20px rgba(29,21,15,.1);
+  display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); gap: clamp(10px, 2.4vw, 32px); align-items: center;
+}
+.hero-stage::after{
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255,236,208,.08) 1px, transparent 1px);
+  background-size: 22px 22px; opacity: .5;
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent 82%);
+  mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent 82%);
+}
+.hero-stage > *{ position: relative; z-index: 1; }
+.hero-pop{ margin: 0; }
+.hero-pop img{ width: 100%; height: auto; filter: drop-shadow(0 24px 34px rgba(0,0,0,.42)); }
+.hero-pop--main{ max-width: 460px; margin-left: auto; margin-right: auto; }
+.hero-pop--side{ align-self: center; max-width: 300px; justify-self: center; margin-bottom: 0; transform: rotate(1.5deg); }
+.hero-pop figcaption{
+  display: flex; align-items: baseline; gap: 8px;
+  margin-top: 8px; padding: 0 4px;
+  font-family: var(--mono); font-size: 10.5px; line-height: 1.55; color: rgba(255,240,222,.7);
+}
+.hero-pop figcaption b{ color: var(--butter); font-weight: 600; flex: none; }
+.hero-stage-note{
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 10px;
+  margin-top: clamp(10px, 1.6vw, 18px); padding-top: clamp(12px, 1.6vw, 18px);
+  border-top: 1px solid rgba(255,240,222,.12);
+}
+.hero-stage-note span{
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em; line-height: 1.4;
+  color: rgba(255,240,222,.82); border: 1px solid rgba(255,240,222,.2); border-radius: 999px;
+  padding: 5px 11px; background: rgba(255,240,222,.05);
+}
+
+/* ============ Sections ============ */
+.section{ padding: clamp(64px, 8vw, 104px) 0 0; }
+.section .split:first-child{ margin-top: 0; }
+.sec-head{ text-align: center; max-width: 780px; margin: 0 auto; }
+.eyebrow{
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent-deep);
+}
+.eyebrow::before{ content: ""; width: 16px; height: 1.5px; background: currentColor; opacity: .6; }
+.sec-title{ margin-top: 12px; font-size: clamp(26px, 3.6vw, 40px); font-weight: 900; letter-spacing: -.04em; line-height: 1.22; }
+.sec-sub{ margin: 14px auto 0; max-width: 42em; color: var(--muted); font-size: 15.5px; line-height: 1.85; }
+
+/* Pillars */
+.pillars{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: clamp(32px, 4.4vw, 48px); text-align: left; }
+.pillar{
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: clamp(22px, 2.4vw, 28px); box-shadow: var(--shadow-sm);
+  transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+.pillar:hover{ transform: translateY(-4px); box-shadow: 0 18px 40px rgba(60,38,24,.1); }
+.pillar .k{ font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--accent-deep); }
+.pillar h3{ margin-top: 12px; font-size: clamp(17px, 1.7vw, 20px); font-weight: 800; letter-spacing: -.02em; line-height: 1.35; }
+.pillar p{ margin-top: 8px; color: var(--muted); font-size: 14.5px; line-height: 1.8; }
+
+/* Split */
+.split{ display: grid; grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr); gap: clamp(28px, 4.6vw, 60px); align-items: center; margin-top: clamp(40px, 5vw, 64px); }
+.split--rev .split-text{ order: 2; }
+.split--rev .split-media{ order: 1; }
+.split-text .eyebrow{ text-align: left; }
+.split-title{ margin-top: 12px; font-size: clamp(25px, 3.2vw, 36px); font-weight: 900; letter-spacing: -.04em; line-height: 1.25; }
+.split-lead{ margin-top: 14px; color: var(--muted); font-size: 15.5px; line-height: 1.85; }
+.bullets{ margin-top: 20px; display: grid; gap: 11px; }
+.bullets li{ position: relative; padding-left: 22px; font-size: 14.5px; line-height: 1.75; color: var(--ink); }
+.bullets li::before{
+  content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent-soft); border: 2px solid var(--accent);
+}
+.bullets li b{ font-weight: 700; }
+.bullets li span{ color: var(--muted); }
+.bullets li code{ color: var(--ink); background: rgba(255,255,255,.65); border: 1px solid var(--border); border-radius: 5px; padding: 0 4px; }
+.note{
+  margin-top: 20px; padding: 12px 15px; border-radius: 12px;
+  background: #fdf6ec; border: 1px solid #efdcc4;
+  font-size: 13px; line-height: 1.75; color: #7c5634;
+}
+.note b{ color: var(--accent-deep); font-weight: 600; }
+
+.showcase{ background: var(--card); border: 1px solid var(--border); border-radius: clamp(18px, 2vw, 24px); padding: clamp(8px, 1.1vw, 13px); box-shadow: var(--shadow-lg); }
+.showcase > img{ border-radius: clamp(10px, 1.2vw, 14px); width: 100%; }
+.showcase--panel img{ border-radius: clamp(10px, 1.2vw, 14px); width: 100%; }
+.showcase-cap{
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 10px 6px 2px; font-family: var(--mono); font-size: 11px; color: var(--soft); line-height: 1.6;
+}
+.showcase-cap b{ color: var(--accent-deep); font-weight: 600; flex: none; }
+
+/* Agent logo wall */
+.agent-wall{
+  margin-top: clamp(32px, 4vw, 46px);
+  background: var(--card); border: 1px solid var(--border); border-radius: clamp(20px, 2.4vw, 28px);
+  padding: clamp(24px, 3.4vw, 40px); box-shadow: var(--shadow-sm);
+}
+.agent-wall-head{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.agent-wall-head h3{ font-size: clamp(18px, 2vw, 22px); font-weight: 800; letter-spacing: -.02em; }
+.agent-wall-head span{ font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+.agent-list{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.agent-list li{
+  font-family: var(--mono); font-size: 12px; line-height: 1.4; padding: 7px 12px;
+  border: 1px solid var(--border-2); border-radius: 999px; color: var(--ink); background: var(--bg);
+}
+.agent-list li.is-hot{ border-color: #e6c29a; background: var(--accent-soft); color: var(--accent-deep); font-weight: 600; }
+.agent-wall p{ margin-top: 16px; color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+/* Timer board */
+.timer-board{
+  margin-top: clamp(36px, 4.6vw, 52px);
+  background: var(--card); border: 1px solid var(--border); border-radius: clamp(20px, 2.4vw, 28px);
+  padding: clamp(22px, 3.4vw, 40px); box-shadow: var(--shadow-sm);
+  display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: clamp(24px, 4vw, 56px); align-items: center;
+}
+.timer-media{
+  border-radius: 20px; padding: clamp(22px, 3vw, 36px) clamp(18px, 2.6vw, 30px);
+  background:
+    radial-gradient(70% 80% at 82% 10%, rgba(232,178,84,.34), transparent 62%),
+    radial-gradient(60% 70% at 8% 96%, rgba(185,106,46,.3), transparent 60%),
+    linear-gradient(150deg, #2b1b12 0%, #1b110b 100%);
+  box-shadow: 0 22px 46px rgba(45,26,14,.26);
+  display: flex; align-items: center; justify-content: center;
+}
+.timer-media img{ width: min(100%, 390px); height: auto; filter: drop-shadow(0 22px 32px rgba(0,0,0,.42)); }
+.timer-side .timer-state{
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 12px; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px;
+}
+.timer-state i{ width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.timer-side .bullets{ margin-top: 18px; }
+
+/* Generic card grids */
+.cards{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: clamp(32px, 4vw, 46px); }
+.cards--4{ grid-template-columns: repeat(4, minmax(0,1fr)); }
+.cards--2{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+.card{
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+  padding: clamp(20px, 2.1vw, 26px); box-shadow: var(--shadow-sm);
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+.card:hover{ transform: translateY(-3px); box-shadow: 0 16px 34px rgba(60,38,24,.09); }
+.card .k{ font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-deep); }
+.card h3{ margin-top: 10px; font-size: clamp(15.5px, 1.4vw, 17.5px); font-weight: 800; letter-spacing: -.015em; line-height: 1.4; }
+.card h3 code{
+  font-family: var(--mono); font-size: .86em; font-weight: 600; letter-spacing: -.02em;
+  background: var(--accent-soft); color: var(--accent-deep); border-radius: 6px; padding: 1px 6px;
+}
+.card p{ margin-top: 7px; color: var(--muted); font-size: 13.8px; line-height: 1.8; }
+.card p code{ font-family: var(--mono); font-size: .9em; color: var(--ink); }
+
+.detail-grid{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: clamp(32px, 4vw, 46px); }
+.detail{
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px 22px; box-shadow: 0 1px 2px rgba(29,21,15,.03);
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+.detail:hover{ transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+.detail .n{ font-family: var(--mono); font-size: 10.5px; color: var(--accent-deep); font-weight: 600; letter-spacing: .06em; }
+.detail h3{ margin-top: 8px; font-size: 16px; font-weight: 800; letter-spacing: -.015em; }
+.detail p{ margin-top: 6px; color: var(--muted); font-size: 13.5px; line-height: 1.78; }
+.detail p code{ color: var(--ink); }
+
+/* Stats */
+.stats{
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0;
+  margin-top: clamp(44px, 5.4vw, 64px); padding: 26px 0;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.stats li{ padding: 0 clamp(16px, 2.6vw, 32px); }
+.stats li:first-child{ padding-left: 0; }
+.stats li + li{ border-left: 1px solid var(--border); }
+.stats .num{ font-size: clamp(30px, 3.8vw, 42px); font-weight: 900; letter-spacing: -.045em; line-height: 1.15; }
+.stats .num em{ font-style: normal; color: var(--accent-deep); }
+.stats .label{ margin-top: 6px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+
+/* Privacy */
+.privacy{
+  margin-top: clamp(36px, 4.6vw, 52px);
+  background: var(--card); border: 1px solid var(--border); border-radius: clamp(20px, 2.4vw, 28px);
+  padding: clamp(28px, 4.4vw, 56px); box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden; text-align: center;
+}
+.privacy::before{
+  content: ""; position: absolute; right: -140px; top: -160px; width: 420px; height: 420px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(185,106,46,.18), transparent 65%); pointer-events: none;
+}
+.privacy > *{ position: relative; }
+.privacy h3{ font-size: clamp(24px, 3.2vw, 38px); font-weight: 900; letter-spacing: -.04em; line-height: 1.25; }
+.privacy h3 em{ font-style: normal; color: var(--accent-deep); }
+.privacy-lead{ margin: 14px auto 0; max-width: 40em; color: var(--muted); font-size: 15px; line-height: 1.85; }
+.privacy-grid{
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px 32px;
+  margin-top: 30px; padding-top: 28px; border-top: 1px solid var(--border); text-align: left;
+}
+.privacy-grid h4{ font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-deep); }
+.privacy-grid p{ margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.privacy-grid p b{ color: var(--ink); font-weight: 700; }
+.privacy-grid p code{ color: var(--ink); background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 0 4px; word-break: break-all; }
+.privacy-foot{ margin-top: 22px; padding-top: 16px; border-top: 1px dashed var(--border); font-size: 12.5px; color: var(--soft); line-height: 1.8; text-align: left; }
+.privacy-foot b{ color: var(--muted); font-weight: 600; }
+.privacy-foot code{ color: var(--muted); word-break: break-all; }
+
+/* Gallery */
+.gallery{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: clamp(32px, 4vw, 46px); }
+.gallery button{
+  appearance: none; font: inherit; text-align: left; cursor: zoom-in; color: inherit;
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+  padding: 8px 8px 4px; box-shadow: var(--shadow-sm);
+  transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+.gallery button:hover{ transform: translateY(-4px); box-shadow: 0 18px 40px rgba(60,38,24,.12); }
+.gallery img{ width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; }
+.gallery button.is-contain img{ object-fit: contain; background: var(--bg-2); }
+.gallery button.is-coffee{ background: linear-gradient(155deg, #332014, #1c120c); border-color: rgba(255,255,255,.08); }
+.gallery button.is-coffee img{ object-fit: contain; background: transparent; }
+.gallery button.is-coffee .cap{ color: #f4eadc; }
+.gallery button.is-coffee .cap b{ color: var(--butter); }
+.gallery .cap{
+  display: flex; align-items: baseline; gap: 8px; padding: 10px 6px 10px;
+  font-size: 13px; font-weight: 500; color: var(--ink);
+}
+.gallery .cap b{ font-family: var(--mono); font-size: 11px; color: var(--accent-deep); font-weight: 600; }
+
+/* Specs + FAQ */
+.spec-wrap{ display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(28px, 4vw, 56px); margin-top: clamp(32px, 4vw, 46px); align-items: start; }
+.spec-list{ border-top: 1px solid var(--border); }
+.spec-list li{ display: grid; grid-template-columns: 86px minmax(0,1fr); gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+.spec-list dt{ font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.spec-list dd{ margin: 0; font-size: 14px; line-height: 1.7; font-weight: 500; }
+.spec-list dd code{ font-weight: 400; word-break: break-all; }
+.faq{ display: grid; gap: 20px; }
+.faq h3{ font-size: 15.5px; font-weight: 800; letter-spacing: -.015em; line-height: 1.5; }
+.faq p{ margin-top: 5px; color: var(--muted); font-size: 13.8px; line-height: 1.8; }
+.faq p code{ color: var(--ink); word-break: break-all; }
+
+/* Next */
+.next{ margin-top: clamp(64px, 8vw, 104px); }
+.next-card{
+  display: flex; align-items: center; gap: clamp(16px, 2.6vw, 28px);
+  background: var(--card); border: 1px solid var(--border); border-radius: clamp(20px, 2.4vw, 26px);
+  padding: clamp(20px, 2.8vw, 32px); box-shadow: var(--shadow-sm);
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.next-card:hover{ transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.next-icon{ width: clamp(56px, 6vw, 72px); height: auto; border-radius: 22%; flex: none; box-shadow: 0 10px 24px rgba(29,21,15,.22); }
+.next-copy{ min-width: 0; }
+.next-kicker{ font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.next-name{ margin-top: 6px; font-size: clamp(22px, 2.8vw, 32px); font-weight: 900; letter-spacing: -.035em; line-height: 1.15; }
+.next-desc{ margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+.next-arrow{
+  margin-left: auto; flex: none; width: 48px; height: 48px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border-2); font-size: 20px; color: var(--ink);
+  transition: transform .45s var(--ease), background .3s, color .3s, border-color .3s;
+}
+.next-card:hover .next-arrow{ transform: translateX(5px); background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* Footer */
+.footer{ margin-top: clamp(56px, 6vw, 80px); padding: 26px 0 40px; border-top: 1px solid var(--border); }
+.footer-inner{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; font-size: 12.5px; color: var(--soft); }
+.footer-links{ display: flex; flex-wrap: wrap; gap: 18px; }
+.footer a{ color: var(--muted); transition: color .25s; }
+.footer a:hover{ color: var(--ink); }
+
+/* Lightbox */
+.lightbox{ border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100vw; height: 100vh; margin: 0; }
+.lightbox::backdrop{ background: rgba(18,12,8,.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.lb-inner{ width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(16px, 4vw, 44px); gap: 14px; }
+.lb-inner img{ max-width: min(1000px, 100%); max-height: 78vh; width: auto; height: auto; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.5); background: #fff; }
+.lb-bar{ width: min(1000px, 100%); display: flex; align-items: center; justify-content: space-between; gap: 16px; color: rgba(255,255,255,.82); font-size: 13px; }
+.lb-btns{ display: flex; gap: 8px; }
+.lb-btns button{
+  appearance: none; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px; padding: 7px 14px; font-size: 12px; cursor: pointer; font-family: var(--sans);
+  transition: background .25s;
+}
+.lb-btns button:hover{ background: rgba(255,255,255,.24); }
+
+/* ============ Responsive ============ */
+@media (max-width: 980px){
+  .pillars{ grid-template-columns: 1fr; }
+  .split, .spec-wrap, .timer-board{ grid-template-columns: 1fr; gap: 28px; }
+  .split--rev .split-text{ order: 0; }
+  .split--rev .split-media{ order: 0; }
+  .hero-stage{ grid-template-columns: 1fr; gap: 6px; }
+  .hero-pop--main{ max-width: 380px; margin-bottom: -24px; }
+  .hero-pop--side{ max-width: 280px; transform: none; margin-bottom: 0; }
+  .hero-stage-note{ margin-top: 0; }
+  .cards, .cards--4{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .detail-grid{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .privacy-grid{ grid-template-columns: 1fr; gap: 18px; }
+  .stats{ grid-template-columns: 1fr; }
+  .stats li{ padding: 14px 0; }
+  .stats li + li{ border-left: 0; border-top: 1px solid var(--border); }
+  .gallery{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 720px){
+  .nav-links{ display: none; }
+  .nav-inner{ height: 56px; }
+  .hero-cta .btn{ height: 46px; padding: 0 20px; font-size: 14.5px; }
+  .cards, .cards--4, .cards--2{ grid-template-columns: 1fr; }
+  .detail-grid{ grid-template-columns: 1fr; }
+  .gallery{ grid-template-columns: 1fr; }
+  .next-arrow{ width: 40px; height: 40px; }
+  .next-desc{ display: none; }
+  .footer-inner{ justify-content: center; text-align: center; }
+}
+@media (max-width: 480px){
+  .hero-tag{ left: 12px; top: -13px; font-size: 10.5px; padding: 7px 12px; }
+  .gallery .cap{ font-size: 12.5px; }
+  .hero-pop figcaption{ font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *,*::before,*::after{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .js [data-reveal]{ opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <div class="nav-brand">
+      <a class="nav-home" href="../index.html">← onlywsx</a>
+      <span class="nav-divider" aria-hidden="true">/</span>
+      <a class="nav-title" href="#top">
+        <img src="../assets/img/caffeine/icon.png" alt="Caffeine 图标" width="24" height="24">
+        <span>Caffeine</span>
+      </a>
+    </div>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#agents">Agent</a>
+      <a href="#lid">合盖</a>
+      <a href="#timer">定时</a>
+      <a href="#power">电源</a>
+      <a href="#gallery">图集</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/onlywsx/Caffeine/releases/latest" target="_blank" rel="noopener">下载 ↓</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ Hero ============ -->
+  <section class="hero">
+    <div class="container">
+      <span class="hero-badge"><i></i>W.04 · macOS App · Swift + SwiftUI</span>
+      <img class="hero-icon" src="../assets/img/caffeine/icon.png" alt="Caffeine 应用图标：深烘咖啡底与奶油色咖啡豆" width="96" height="96">
+      <h1 class="hero-title">你的 Mac 在干活，<br><span class="hl">就别让它睡着</span>。</h1>
+      <p class="hero-sub">
+        Caffeine 是常驻 macOS 菜单栏的轻量防睡眠工具。点一下咖啡豆，Mac 就保持清醒；可以定时 5 分钟到 5 小时，也可以在 22 款 coding agent 开工时自动防睡眠——合上盖子，构建和下载照样继续跑。
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#agents">看看 Agent 自动唤醒 <span class="arr">↓</span></a>
+        <a class="btn btn-ghost" href="#gallery">先看界面 <span class="arr">↓</span></a>
+      </div>
+      <ul class="hero-meta">
+        <li>macOS 15.6 及以上</li>
+        <li>常驻菜单栏 · 无 Dock 图标</li>
+        <li>原生 Swift · SwiftUI</li>
+        <li>MIT 开源</li>
+      </ul>
+
+      <div class="hero-showcase" data-reveal>
+        <span class="hero-tag"><i></i>咖啡豆一点 · 5 分钟到 5 小时 · 合盖继续跑</span>
+        <div class="hero-stage">
+          <figure class="hero-pop hero-pop--main">
+            <img src="../assets/img/caffeine/durations.png" alt="Caffeine 菜单栏下拉菜单与激活时长子菜单：无限期、5 分钟、10 分钟、15 分钟、30 分钟、1 小时、2 小时、5 小时" width="600" height="620">
+          </figure>
+          <figure class="hero-pop hero-pop--side">
+            <img src="../assets/img/caffeine/menu-active.png" alt="Caffeine 激活状态下的菜单：手动 · 剩余 25 分钟、停用 Caffeine、激活时长、设置、退出" width="432" height="424">
+            <figcaption><b>ACTIVE</b> 实心咖啡豆：手动 · 剩余 25 分钟</figcaption>
+          </figure>
+          <div class="hero-stage-note">
+            <span>实心豆 = 保持唤醒</span>
+            <span>描边豆 = 空闲</span>
+            <span>22 款 Coding Agent</span>
+            <span>合盖继续运行</span>
+            <span>全局快捷键 ⌘⇧C</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 三个核心 ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="pillars" data-reveal>
+        <div class="pillar">
+          <span class="k">AGENTS</span>
+          <h3>AI 编程助手一开工，Mac 自动保持清醒</h3>
+          <p>内置 22 款 coding agent 的钩子适配。任意一个在跑任务，Caffeine 就保持唤醒；全部空闲才自动停用，还有可选的提示音。</p>
+        </div>
+        <div class="pillar">
+          <span class="k">LID CLOSE</span>
+          <h3>合上盖子，任务继续</h3>
+          <p>在「合盖」页打开合盖继续运行，Mac 合上盖子也保持运转。一次性授权后可免密切换，退出时还能自动还原。</p>
+        </div>
+        <div class="pillar">
+          <span class="k">TIMER</span>
+          <h3>点一下咖啡豆，想醒多久就醒多久</h3>
+          <p>菜单栏一键切换，或从 5 分钟、10 分钟、15 分钟、30 分钟、1 小时、2 小时、5 小时到无限期任选。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 Coding Agent ============ -->
+  <section class="section" id="agents">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">01 / CODING AGENT · AGENTS</span>
+        <h2 class="sec-title">AI 编程助手在跑，<br>Mac 就不睡。</h2>
+        <p class="sec-sub">跑长任务最怕中途自动睡眠。Caffeine 通过本机钩子监听 coding agent 的生命周期：只要还有 agent 在工作，它就替你按住睡眠键；全部空闲后自动停用。多款同时开工按并集处理——有一个在干活，就保持唤醒。</p>
+      </div>
+
+      <div class="split">
+        <div class="split-text" data-reveal>
+          <span class="eyebrow">22 款 Agent · 逐个开关</span>
+          <h2 class="split-title">你常用的 CLI，<br>它基本都认识。</h2>
+          <p class="split-lead">
+            在 设置 → Hooks 里逐个打开开关，Caffeine 会自动把一小段钩子写进对应 CLI 的配置文件；关掉开关就干净移除，不覆盖你原有的设置。
+          </p>
+          <ul class="bullets">
+            <li><b>各自协议，统一处理。</b><span> Claude 系写 <code>settings.json</code>，Codex、Cursor、Copilot 用 <code>hooks.json</code>，OpenCode 走插件，Pi / Oh-My-Pi 用扩展，Kimi / Mistral Vibe 用 TOML，Kiro 用 agent JSON。</span></li>
+            <li><b>只在本机通信。</b><span> 钩子通过本机 Unix socket 把事件交给 Caffeine 的共享桥接程序，不经过网络，也不需要账号。</span></li>
+            <li><b>等待审批也算在工作。</b><span> agent 停在等待审批或提问时同样保持唤醒，菜单栏状态行会显示「N 个工作 / M 等待」。</span></li>
+          </ul>
+          <p class="note"><b>总开关在哪：</b>设置 → 激活 →「Agent 运行任务时自动激活」。关掉它，Hooks 页里所有 agent 都不会触发唤醒。</p>
+        </div>
+        <div class="split-media" data-reveal>
+          <div class="showcase">
+            <img src="../assets/img/caffeine/hooks.jpg" alt="Caffeine 设置 · Hooks 页：受支持的 agent 列表与各自配置文件路径，Claude Code 与 OpenCode 已开启" width="1314" height="920">
+          </div>
+          <p class="showcase-cap"><b>01</b> 设置 · Hooks：每款 agent 一个开关，旁注配置文件路径</p>
+        </div>
+      </div>
+
+      <div class="split split--rev">
+        <div class="split-text" data-reveal>
+          <span class="eyebrow">状态提示音 · SOUNDS</span>
+          <h2 class="split-title">Agent 进行到哪一步，<br>听声音就知道。</h2>
+          <p class="split-lead">
+            agent 在后台跑的时候，你不需要一直盯着终端。开启声音反馈后，任务开始、结束、等待审批或向你提问时，都会有提示音。
+          </p>
+          <ul class="bullets">
+            <li><b>四类事件，独立开关。</b><span> 开始任务、完成任务、等待审批、提问，都能单独开关。</span></li>
+            <li><b>默认 8-bit 音效，也能换。</b><span> 每类事件都能试听、选择任意系统可读的音频文件，并单独调音量。</span></li>
+            <li><b>多个 agent 同时触发只响一次。</b><span> 三个 agent 同时进入待审批状态，也只播放一次提示音，不吵。</span></li>
+          </ul>
+          <p class="note"><b>小细节：</b>等待审批和提问是不同的事件—— Claude 系通过 <code>AskUserQuestion</code> 工具名单独识别，不会和审批混在一起。</p>
+        </div>
+        <div class="split-media" data-reveal>
+          <div class="showcase">
+            <img src="../assets/img/caffeine/sounds.jpg" alt="Caffeine 设置 · 声音页：为代理事件播放声音、音量滑块，以及开始任务、完成任务、需要审批、提问四个事件的声音开关" width="1314" height="920">
+          </div>
+          <p class="showcase-cap"><b>02</b> 设置 · 声音：开始 / 完成 / 审批 / 提问四类提示音</p>
+        </div>
+      </div>
+
+      <div class="agent-wall" data-reveal>
+        <div class="agent-wall-head">
+          <h3>支持的 22 款 coding agent</h3>
+          <span>逐个开关 · 多款并发取并集</span>
+        </div>
+        <ul class="agent-list">
+          <li class="is-hot">Claude Code</li>
+          <li>Codex</li>
+          <li class="is-hot">OpenCode</li>
+          <li>Gemini CLI</li>
+          <li>Cursor</li>
+          <li>GitHub Copilot CLI</li>
+          <li>Hermes</li>
+          <li>Cline</li>
+          <li>Kilo Code</li>
+          <li>Pi</li>
+          <li>Oh-My-Pi</li>
+          <li>OpenClaw</li>
+          <li>Qoder</li>
+          <li>Qwen</li>
+          <li>CodeBuddy</li>
+          <li>WorkBuddy</li>
+          <li>Trae</li>
+          <li>Droid</li>
+          <li>Kimi</li>
+          <li>Kimi Code</li>
+          <li>Mistral Vibe</li>
+          <li>Kiro CLI</li>
+        </ul>
+        <p>钩子从各家的配置格式规范成统一事件，一个 agent 长时间没有事件（比如被强制结束或崩溃）会在 30 分钟后自动视为结束；出错退出也会及时释放激活，不会让 Mac 一直醒着。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 合盖防睡眠 ============ -->
+  <section class="section" id="lid">
+    <div class="container">
+      <div class="split" style="margin-top: 0;">
+        <div class="split-text" data-reveal>
+          <span class="eyebrow">02 / LID CLOSE · 合盖</span>
+          <h2 class="split-title">合上盖子，<br>构建和下载继续跑。</h2>
+          <p class="split-lead">
+            在 设置 → 合盖 里打开「合盖继续运行」，即使合上 MacBook 的盖子，Caffeine 也会让机器保持运转。把 Mac 塞进包里之前先开一个长任务，不用再拿本书盖着键盘。
+          </p>
+          <ul class="bullets">
+            <li><b>系统级开关，独立于激活状态。</b><span> 通过 <code>pmset disablesleep</code> 实现；打开后会一直生效，直到你手动关闭。</span></li>
+            <li><b>一次性授权，之后免密切换。</b><span> 开启「切换时免输密码」会写入 <code>/etc/sudoers.d/caffeine</code>，规则只放行两条命令：<code>pmset -a disablesleep 1</code> 与 <code>0</code>，不能扩大成任意 root 权限。</span></li>
+            <li><b>退出时默认清理。</b><span> 退出 Caffeine 会顺手关掉合盖防睡眠，让 Mac 恢复正常睡眠；想跨重启保留就关掉这个选项。</span></li>
+          </ul>
+          <p class="note"><b>实话说：</b>Apple Silicon 上的合盖睡眠有一部分由硬件决定，最稳的场景是接通电源并外接显示器使用；普通防睡眠（不合盖）在所有场景都有效。</p>
+        </div>
+        <div class="split-media" data-reveal>
+          <div class="showcase">
+            <img src="../assets/img/caffeine/lid.jpg" alt="Caffeine 设置 · 合盖页：合盖继续运行、切换时免输密码、退出时清理合盖防睡眠" width="1314" height="920">
+          </div>
+          <p class="showcase-cap"><b>03</b> 设置 · 合盖：合盖继续运行与限定免密切换</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 菜单栏与定时 ============ -->
+  <section class="section" id="timer">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">03 / MENU BAR · 菜单栏与定时</span>
+        <h2 class="sec-title">点一下咖啡豆，<br>想醒多久就醒多久。</h2>
+        <p class="sec-sub">菜单栏上的咖啡豆就是开关：实心豆表示正在阻止睡眠，描边豆表示空闲。点开可以立刻切换，也可以在「激活时长」里挑一个时间，到点自动恢复。</p>
+      </div>
+
+      <div class="timer-board" data-reveal>
+        <div class="timer-media">
+          <img src="../assets/img/caffeine/durations.png" alt="Caffeine 菜单栏下拉菜单与激活时长子菜单：无限期、5 分钟、10 分钟、15 分钟、30 分钟、1 小时、2 小时、5 小时" width="600" height="620">
+        </div>
+        <div class="timer-side">
+          <span class="timer-state"><i></i>手动 · 剩余 25 分钟</span>
+          <ul class="bullets">
+            <li><b>8 档时长。</b><span> 无限期，或 5 分钟、10 分钟、15 分钟、30 分钟、1 小时、2 小时、5 小时。</span></li>
+            <li><b>状态一眼可见。</b><span> 菜单顶部会写明来源与剩余时间：手动倒计时、正在使用电源，或 Agent · N 个工作。</span></li>
+            <li><b>默认值可改。</b><span> 在 通用 → 默认激活时长 里设好常用时长，直接点「激活 Caffeine」就按它来。</span></li>
+            <li><b>全局快捷键。</b><span> 默认 <code>⌘⇧C</code>，任意应用下都能切换；可以重录，也可以整个关掉。</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="split split--rev">
+        <div class="split-text" data-reveal>
+          <span class="eyebrow">通用设置 · GENERAL</span>
+          <h2 class="split-title">该醒的醒着，<br>屏幕该睡就睡。</h2>
+          <p class="split-lead">
+            保持系统唤醒不等于屏幕也要一直亮着。在 通用 页里，你可以让屏幕正常休眠、选择登录时自动启动，也可以让 Caffeine 在激活期间阻止应用被标记为非活跃。
+          </p>
+          <ul class="bullets">
+            <li><b>允许屏幕正常休眠。</b><span> 保持 Mac 唤醒的同时，屏幕该黑就黑，不浪费电也不晃眼。</span></li>
+            <li><b>登录时自动启动。</b><span> 开机后就在菜单栏待命，不用每次手动打开。</span></li>
+            <li><b>保持应用活跃。</b><span> 激活期间阻止 macOS 把应用标记为非活跃，并防止屏幕保护程序启动。</span></li>
+            <li><b>反转鼠标滚轮。</b><span> 在 杂项 里可单独开启，只反转滚轮方向，触控板的自然滚动不受影响。</span></li>
+          </ul>
+        </div>
+        <div class="split-media" data-reveal>
+          <div class="showcase">
+            <img src="../assets/img/caffeine/general.jpg" alt="Caffeine 设置 · 通用页：开机时启动、默认激活时长、保持 Mac 唤醒时允许屏幕正常休眠、快捷键与保持应用活跃" width="1314" height="920">
+          </div>
+          <p class="showcase-cap"><b>04</b> 设置 · 通用：启动、默认时长、快捷键与屏幕休眠</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 电源与电池自动化 ============ -->
+  <section class="section" id="power">
+    <div class="container">
+      <div class="split" style="margin-top: 0;">
+        <div class="split-text" data-reveal>
+          <span class="eyebrow">04 / POWER · 电源与电池</span>
+          <h2 class="split-title">插上电源就醒，<br>电量低了就收。</h2>
+          <p class="split-lead">
+            把「要不要保持清醒」交给电源状态决定：不用每次记着点，也不怕忘了关。所有开关都集中在 设置 → 激活，和 Agent 自动激活各管各的。
+          </p>
+          <ul class="bullets">
+            <li><b>电源适配器联动。</b><span> 接通电源自动激活，断开电源自动停用。</span></li>
+            <li><b>手动睡眠时让路。</b><span> 你主动让设备睡眠就自动停用，不跟你较劲。</span></li>
+            <li><b>低电量保护。</b><span> 电量低于可配置阈值时自动停用，阈值在 5%–50% 之间调。</span></li>
+            <li><b>启动即激活。</b><span> 打开 Caffeine 时自动进入保持唤醒状态，适合放在登录项里。</span></li>
+          </ul>
+          <p class="note"><b>和 Agent 怎么配合：</b>手动停用会压住自动激活，直到下一个新的 agent 会话或新的提问到来，不会刚关掉又被立刻拉起来。</p>
+        </div>
+        <div class="split-media" data-reveal>
+          <div class="showcase">
+            <img src="../assets/img/caffeine/activation.jpg" alt="Caffeine 设置 · 激活页：Agent 运行任务时自动激活、连接或断开电源适配器的自动启停、手动睡眠停用与低电量自动停用" width="1314" height="920">
+          </div>
+          <p class="showcase-cap"><b>05</b> 设置 · 激活：Agent 自动激活与电源、电量联动</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 细节 ============ -->
+  <section class="section" id="details">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">05 / 细节 · DETAILS</span>
+        <h2 class="sec-title">菜单栏里的小工具，<br>也可以很讲究。</h2>
+        <p class="sec-sub">从图标到权限，从声音到语言，这些不写在宣传语里的地方，决定了它能不能安静地在后台待一整天。</p>
+      </div>
+
+      <div class="detail-grid" data-reveal>
+        <div class="detail"><span class="n">D.01</span><h3>实心 / 描边咖啡豆</h3><p>菜单栏图标 18×18 模板图：激活时实心、空闲时描边，两种状态外框等大，深浅色菜单栏都清晰。</p></div>
+        <div class="detail"><span class="n">D.02</span><h3>原生 SwiftUI 设置窗</h3><p>三组侧栏：行为（通用 / 激活 / 合盖）、Agent（Hooks / 声音）、杂项（杂项 / 关于），窗口紧凑不臃肿。</p></div>
+        <div class="detail"><span class="n">D.03</span><h3>合盖免密有边界</h3><p>可选的 <code>sudoers.d</code> 规则只放行 <code>pmset -a disablesleep 1</code> 和 <code>0</code> 两条命令，不会给别的程序留口子。</p></div>
+        <div class="detail"><span class="n">D.04</span><h3>会话超时保护</h3><p>30 分钟没有事件的会话自动视为结束，被 <code>kill -9</code> 或崩溃的 agent 不会让 Mac 一直醒着。</p></div>
+        <div class="detail"><span class="n">D.05</span><h3>声音全可定制</h3><p>四类事件各有默认 8-bit 音效，支持试听、换任意音频文件、单独调音量与恢复默认。</p></div>
+        <div class="detail"><span class="n">D.06</span><h3>屏幕休眠可独立</h3><p>保持唤醒的同时允许显示器正常休眠；也能反过来阻止屏保启动，按习惯挑。</p></div>
+        <div class="detail"><span class="n">D.07</span><h3>快捷键与登录项</h3><p>默认 ⌘⇧C，点一下键帽就能重录；支持登录时自动启动，开机即待命。</p></div>
+        <div class="detail"><span class="n">D.08</span><h3>反转鼠标滚轮</h3><p>杂项里的可选开关：只反转滚轮方向，触控板自然滚动保持不变；开启时按系统提示授予输入监控权限。</p></div>
+        <div class="detail"><span class="n">D.09</span><h3>13 种语言</h3><p>设置窗口与菜单完成本地化，含简体中文、English、日本語、한국어、Deutsch、Français 等 13 种；关于页与检查更新指向本仓库。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 统计 ============ -->
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <ul class="stats" data-reveal>
+        <li><div class="num">22 <em>款 Agent</em></div><div class="label">内置 Claude Code、Codex、Cursor、OpenCode 等 22 款 coding agent 的钩子适配，逐项开关。</div></li>
+        <li><div class="num">8 <em>档定时</em></div><div class="label">无限期，或 5 / 10 / 15 / 30 分钟、1 / 2 / 5 小时，到点自动恢复。</div></li>
+        <li><div class="num">0 <em>个账号</em></div><div class="label">不需要登录，也没有云端服务；设置只存在本机，菜单栏一点就用。</div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 隐私与边界 ============ -->
+  <section class="section" id="privacy" style="padding-top: 0;">
+    <div class="container">
+      <div class="privacy" data-reveal>
+        <span class="eyebrow">隐私与边界 · PRIVACY</span>
+        <h3 style="margin-top: 12px;">一个小工具，<em>只管叫醒你的 Mac。</em></h3>
+        <p class="privacy-lead">
+          Caffeine 没有账号，也没有云端服务。它只做三件事：阻止自动睡眠、在本机监听 coding agent 的钩子事件、在你同意时调用系统 pmset 处理合盖。
+        </p>
+        <div class="privacy-grid">
+          <div>
+            <h4>本机数据</h4>
+            <p><b>没有账号，也没有遥测。</b>设置与偏好保存在本机 UserDefaults；agent 事件走本机 Unix socket，不出这台 Mac。</p>
+          </div>
+          <div>
+            <h4>权限与系统改动</h4>
+            <p><b>每一步都要你点头。</b>合盖需要一次管理员授权，免密切换只写入限定两条命令的 <code>/etc/sudoers.d/caffeine</code>；反转滚轮需要输入监控；Agent 功能首次使用需授权访问 <code>~/.caffeine/</code> 与对应配置目录。</p>
+          </div>
+          <div>
+            <h4>网络</h4>
+            <p><b>平时不联网。</b>只有你点「检查更新…」或「View on GitHub」时，才会用浏览器打开 GitHub 上的仓库与 Releases 页面。</p>
+          </div>
+        </div>
+        <p class="privacy-foot">
+          <b>血统与许可：</b>MIT 许可，原版 Caffeine 由 Tomas Franzén（Lighthead Software）创建，Michael Jones（IntelliScape）续作，Dominic Rodemer 维护；本仓库是在此基础上的分支，增加了 coding agent 集成、合盖保持唤醒、电源与电池自动化、声音反馈等功能。<br>
+          <b>安装提示：</b>发布包为 ad-hoc 签名、未经 Apple 公证，首次打开可能被 Gatekeeper 拦截——在访达里右键点按 App 选「打开」，或执行 <code>xattr -dr com.apple.quarantine /Applications/Caffeine.app</code>。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 图集 ============ -->
+  <section class="section" id="gallery" style="padding-top: clamp(48px, 6vw, 76px);">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">06 / 图集 · GALLERY</span>
+        <h2 class="sec-title">看一眼真实界面。</h2>
+        <p class="sec-sub">真实运行截图，点击可放大。</p>
+      </div>
+      <div class="gallery" data-reveal>
+        <button type="button" class="is-coffee"><img src="../assets/img/caffeine/durations.png" alt="Caffeine 菜单栏下拉菜单与激活时长子菜单" width="600" height="620"><span class="cap"><b>01</b><span>菜单栏：激活时长从 5 分钟到 5 小时</span></span></button>
+        <button type="button"><img src="../assets/img/caffeine/hooks.jpg" alt="Caffeine 设置 · Hooks：受支持的 agent 列表与开关" width="1314" height="920"><span class="cap"><b>02</b><span>设置 · Hooks：22 款 agent 逐个开关</span></span></button>
+        <button type="button"><img src="../assets/img/caffeine/activation.jpg" alt="Caffeine 设置 · 激活：Agent 自动激活与电源自动化" width="1314" height="920"><span class="cap"><b>03</b><span>设置 · 激活：Agent 与电源自动启停</span></span></button>
+        <button type="button"><img src="../assets/img/caffeine/lid.jpg" alt="Caffeine 设置 · 合盖：合盖继续运行与免密切换" width="1314" height="920"><span class="cap"><b>04</b><span>设置 · 合盖：合盖继续运行与免密</span></span></button>
+        <button type="button"><img src="../assets/img/caffeine/sounds.jpg" alt="Caffeine 设置 · 声音：四类事件提示音与音量" width="1314" height="920"><span class="cap"><b>05</b><span>设置 · 声音：开始 / 完成 / 审批 / 提问</span></span></button>
+        <button type="button"><img src="../assets/img/caffeine/general.jpg" alt="Caffeine 设置 · 通用：默认时长、快捷键、登录启动与屏幕休眠" width="1314" height="920"><span class="cap"><b>06</b><span>设置 · 通用：默认时长、快捷键与屏幕休眠</span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 规格与问题 ============ -->
+  <section class="section" id="specs" style="padding-top: clamp(48px, 6vw, 76px);">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <span class="eyebrow">规格与说明 · SPECS</span>
+        <h2 class="sec-title">你可能想先知道的事。</h2>
+      </div>
+      <div class="spec-wrap" data-reveal>
+        <ul class="spec-list">
+          <li><dt>平台</dt><dd>macOS 15.6 及以上</dd></li>
+          <li><dt>形态</dt><dd>菜单栏常驻（无 Dock 图标）；实心豆激活、描边豆空闲</dd></li>
+          <li><dt>开发</dt><dd>原生 Swift · SwiftUI</dd></li>
+          <li><dt>定时</dt><dd>无限期，或 5 / 10 / 15 / 30 分钟、1 / 2 / 5 小时</dd></li>
+          <li><dt>Agent</dt><dd>22 款 coding agent；本机 Unix socket + 共享桥接程序；四类可选提示音</dd></li>
+          <li><dt>合盖</dt><dd><code>pmset disablesleep</code>；可选限定 <code>/etc/sudoers.d/caffeine</code> 免密；退出时默认清理</dd></li>
+          <li><dt>电源</dt><dd>适配器接通 / 断开、手动睡眠、低电量阈值（5%–50%）自动启停</dd></li>
+          <li><dt>快捷键</dt><dd>默认 ⌘⇧C，可重录或关闭；支持登录时自动启动</dd></li>
+          <li><dt>本地化</dt><dd>13 种语言</dd></li>
+          <li><dt>许可</dt><dd>MIT · 原版 Caffeine 的 fork</dd></li>
+          <li><dt>安装</dt><dd>GitHub Releases 下载；ad-hoc 签名未公证，首次需右键「打开」</dd></li>
+        </ul>
+        <div class="faq">
+          <div>
+            <h3>和原版 Caffeine 是什么关系？</h3>
+            <p>它是经典 Caffeine 的 fork：保留「菜单栏一点就保持唤醒」的简单用法，在此基础上增加了 coding agent 自动激活、合盖保持唤醒、电源与电池自动化、声音反馈等，图标也换成深烘咖啡豆；关于页与「检查更新」都指向本仓库。</p>
+          </div>
+          <div>
+            <h3>哪些 coding agent 能自动激活？</h3>
+            <p>共 22 款：Claude Code、Codex、OpenCode、Gemini CLI、Cursor、GitHub Copilot CLI、Hermes、Cline、Kilo Code、Pi、Oh-My-Pi、OpenClaw、Qoder、Qwen、CodeBuddy、WorkBuddy、Trae、Droid、Kimi、Kimi Code、Mistral Vibe、Kiro CLI。在 设置 → Hooks 里逐个开关即可。</p>
+          </div>
+          <div>
+            <h3>合盖防睡眠为什么有时候不生效？</h3>
+            <p>Apple Silicon 上的合盖睡眠有一部分由硬件决定，最稳的用法是接通电源并使用外接显示器。另外确认「合盖继续运行」处于打开状态，并注意退出 Caffeine 时默认会清理这项系统设置。</p>
+          </div>
+          <div>
+            <h3>第一次打开提示「无法验证开发者」怎么办？</h3>
+            <p>发布包是 ad-hoc 签名且未经 Apple 公证。在访达里右键点按 Caffeine 选「打开」即可；或者打开终端执行 <code>xattr -dr com.apple.quarantine /Applications/Caffeine.app</code>。</p>
+          </div>
+          <div>
+            <h3>需要联网或登录账号吗？</h3>
+            <p>都不需要。设置保存在本机，agent 事件通过本机 Unix socket 传递；只有你点「检查更新…」时会打开 GitHub Releases 页面。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 下一个作品 ============ -->
+  <div class="container next">
+    <a class="next-card" href="onlyplayer.html" data-reveal>
+      <img class="next-icon" src="../assets/img/onlyplayer/icon.png" alt="OnlyPlayer 图标" width="72" height="72">
+      <div class="next-copy">
+        <p class="next-kicker">另一个作品 · W.01 · macOS App</p>
+        <p class="next-name">OnlyPlayer</p>
+        <p class="next-desc">什么都能播，一键投到电视。为 macOS 打造的本地视频播放器：FFmpeg 内置、ASS 字幕、DLNA / Chromecast / Roku 投屏。</p>
+      </div>
+      <span class="next-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>onlywsx © 2026 · Caffeine</span>
+    <div class="footer-links">
+      <a href="../index.html">← 返回作品集</a>
+      <a href="../index.html#works">更多作品 →</a>
+      <a href="https://github.com/onlywsx/Caffeine" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ 灯箱 ============ -->
+<dialog class="lightbox" id="lightbox" aria-label="图片预览">
+  <div class="lb-inner">
+    <img id="lb-img" src="../assets/img/caffeine/durations.png" alt="">
+    <div class="lb-bar">
+      <span id="lb-cap"></span>
+      <div class="lb-btns">
+        <button type="button" id="lb-prev">← 上一张</button>
+        <button type="button" id="lb-next">下一张 →</button>
+        <button type="button" id="lb-close">关闭 ✕</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  var items = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+  }
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  var dialog = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-cap');
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.gallery button'));
+  var shots = buttons.map(function (btn) {
+    var img = btn.querySelector('img');
+    var cap = btn.querySelector('.cap').textContent.replace(/\s+/g, ' ').trim();
+    return { src: img.getAttribute('src'), alt: img.getAttribute('alt'), cap: cap };
+  });
+  var idx = 0;
+
+  function render(i) {
+    if (!shots.length) return;
+    idx = (i + shots.length) % shots.length;
+    lbImg.src = shots[idx].src;
+    lbImg.alt = shots[idx].alt;
+    lbCap.textContent = shots[idx].cap;
+  }
+  function open(i) {
+    render(i);
+    if (dialog.showModal) { dialog.showModal(); } else { dialog.setAttribute('open', ''); }
+  }
+  function close() {
+    if (dialog.close) { dialog.close(); } else { dialog.removeAttribute('open'); }
+  }
+  buttons.forEach(function (btn, i) { btn.addEventListener('click', function () { open(i); }); });
+  document.getElementById('lb-prev').addEventListener('click', function () { render(idx - 1); });
+  document.getElementById('lb-next').addEventListener('click', function () { render(idx + 1); });
+  document.getElementById('lb-close').addEventListener('click', close);
+  dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!dialog.hasAttribute('open')) return;
+    if (e.key === 'ArrowLeft') render(idx - 1);
+    if (e.key === 'ArrowRight') render(idx + 1);
+  });
+})();
+</script>
+</body>
+</html>

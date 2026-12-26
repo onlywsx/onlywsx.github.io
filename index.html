@@ -314,6 +314,24 @@ ul, ol{ padding: 0; list-style: none; }
   width: 100%;
 }
 .stage--clay .stage-row img{ aspect-ratio: 16 / 10; object-fit: cover; object-position: center; }
+.stage--bean{
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgba(232, 178, 84, .34), transparent 56%),
+    radial-gradient(90% 80% at 0% 100%, rgba(185, 106, 46, .26), transparent 55%),
+    #1d130d;
+  box-shadow: 0 34px 70px rgba(45, 26, 14, .3);
+}
+.stage--bean .main{
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .45);
+  width: 100%;
+}
+.stage--bean .stage-row img{ aspect-ratio: 16 / 10; object-fit: cover; object-position: center; }
+.stage--bean .stage-row img.pop{
+  object-fit: contain; padding: 8px 10px;
+  background: linear-gradient(155deg, #3a2416, #20140d);
+  border-color: rgba(255, 255, 255, .1);
+}
 
 /* ============================================================
    About
@@ -491,10 +509,10 @@ ul, ol{ padding: 0; list-style: none; }
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
       <ul>
-        <li>OnlyPlayer</li><li>macOS 视频播放器</li><li>M3U8 Downloader</li><li>Android HLS 下载</li><li>ByTheWay</li><li>macOS 菜单栏 AI 助手</li><li>更多作品在路上</li><li>本地优先</li><li>零追踪</li><li>不要账号</li>
+        <li>OnlyPlayer</li><li>macOS 视频播放器</li><li>M3U8 Downloader</li><li>Android HLS 下载</li><li>ByTheWay</li><li>macOS 菜单栏 AI 助手</li><li>Caffeine</li><li>macOS 防睡眠工具</li><li>更多作品在路上</li><li>本地优先</li><li>零追踪</li><li>不要账号</li>
       </ul>
       <ul>
-        <li>OnlyPlayer</li><li>macOS 视频播放器</li><li>M3U8 Downloader</li><li>Android HLS 下载</li><li>ByTheWay</li><li>macOS 菜单栏 AI 助手</li><li>更多作品在路上</li><li>本地优先</li><li>零追踪</li><li>不要账号</li>
+        <li>OnlyPlayer</li><li>macOS 视频播放器</li><li>M3U8 Downloader</li><li>Android HLS 下载</li><li>ByTheWay</li><li>macOS 菜单栏 AI 助手</li><li>Caffeine</li><li>macOS 防睡眠工具</li><li>更多作品在路上</li><li>本地优先</li><li>零追踪</li><li>不要账号</li>
       </ul>
     </div>
   </div>
@@ -611,6 +629,43 @@ ul, ol{ padding: 0; list-style: none; }
             <div class="stage-row">
               <img src="assets/img/bytheway/appsearch.jpg" alt="ByTheWay 按 Tab 切到 App 搜索，输入「微信」命中微信与微信开发者工具" width="1240" height="640">
               <img src="assets/img/bytheway/settings-light.jpg" alt="ByTheWay 设置页：快捷键、外观与思考强度" width="1240" height="1130">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- W.04 Caffeine -->
+      <article class="work work--flip" data-reveal>
+        <div class="work-copy">
+          <div class="work-meta">
+            <span class="work-id">W.04</span>
+            <span class="sep"></span>
+            <span>macOS App</span>
+            <span class="sep"></span>
+            <span>Swift · SwiftUI</span>
+          </div>
+          <div class="work-title">
+            <img src="assets/img/caffeine/icon.png" alt="Caffeine 图标" width="76" height="76">
+            <h3>Caffeine</h3>
+          </div>
+          <p class="work-tagline">AI 编程助手在干活，Mac 就别睡。</p>
+          <p class="work-desc">
+            常驻 macOS 菜单栏的轻量防睡眠工具。点一下咖啡豆保持唤醒，支持 5 分钟到 5 小时定时；22 款 coding agent 开工时自动防睡眠，合盖也能继续运行，还能按电源适配器与电量阈值自动启停。
+          </p>
+          <ul class="tags">
+            <li>macOS 15.6+</li><li>22 款 Coding Agent</li><li>合盖保持唤醒</li><li>MIT 开源</li>
+          </ul>
+          <div class="work-cta">
+            <a class="work-link" href="works/caffeine.html">查看作品落地页 <span>→</span></a>
+            <a class="work-ext" href="https://github.com/onlywsx/Caffeine" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </div>
+        <div class="work-visual">
+          <div class="stage stage--bean">
+            <img class="main" src="assets/img/caffeine/hooks.jpg" alt="Caffeine 设置 · Hooks：22 款 coding agent 的开关与配置文件路径" loading="lazy" width="1314" height="920">
+            <div class="stage-row">
+              <img class="pop" src="assets/img/caffeine/durations.png" alt="Caffeine 菜单栏下拉菜单与激活时长子菜单" loading="lazy" width="600" height="620">
+              <img src="assets/img/caffeine/lid.jpg" alt="Caffeine 设置 · 合盖：合盖继续运行与免密切换" loading="lazy" width="1314" height="920">
             </div>
           </div>
         </div>
