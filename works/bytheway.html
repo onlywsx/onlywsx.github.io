@@ -220,6 +220,12 @@ code{ font-family: var(--mono); font-size: .9em; }
 }
 .showcase-cap b{ color: var(--accent-deep); font-weight: 600; flex: none; }
 
+/* Direct chat showcase */
+.chat-showcase{ max-width: 880px; margin: clamp(30px, 3.8vw, 46px) auto 0; }
+.chat-showcase .showcase{ background: linear-gradient(160deg, #fff, #f6f1e9); padding: clamp(12px, 1.5vw, 20px); }
+.chat-showcase .showcase > img{ display: block; border-radius: 0; filter: drop-shadow(0 16px 26px rgba(24, 18, 14, .14)); }
+.chat-showcase .showcase-cap{ justify-content: center; padding-top: 12px; }
+
 /* Template board */
 .tpl-board{
   margin-top: clamp(36px, 4.6vw, 52px);
@@ -550,6 +556,13 @@ code{ font-family: var(--mono); font-size: .9em; }
         </div>
       </div>
 
+      <div class="chat-showcase" data-reveal>
+        <div class="showcase">
+          <img src="../assets/img/bytheway/chat.png" alt="ByTheWay 直接对话：输入「用三句话解释什么是闭包」，思考过程折叠，回答流式输出三句话" width="1240" height="824" loading="lazy">
+        </div>
+        <p class="showcase-cap"><b>01</b> 直接对话：提问、思考过程与流式回答</p>
+      </div>
+
       <div class="split">
         <div class="split-text" data-reveal>
           <span class="eyebrow">AI 结果 · MARKDOWN</span>
@@ -567,7 +580,7 @@ code{ font-family: var(--mono); font-size: .9em; }
           <div class="showcase showcase--tall">
             <img src="../assets/img/bytheway/markdown.jpg" alt="ByTheWay 结果区 Markdown 渲染样本：标题、列表、表格、代码块与脚注" width="760" height="1500">
           </div>
-          <p class="showcase-cap"><b>01</b> Markdown 结果：提示块、表格、代码高亮与脚注</p>
+          <p class="showcase-cap"><b>02</b> Markdown 结果：提示块、表格、代码高亮与脚注</p>
         </div>
       </div>
     </div>
@@ -647,7 +660,7 @@ code{ font-family: var(--mono); font-size: .9em; }
           <div class="showcase showcase--panel">
             <img src="../assets/img/bytheway/appsearch.png" alt="ByTheWay 的 App 搜索界面：输入「微信」命中微信" width="1240" height="352">
           </div>
-          <p class="showcase-cap"><b>02</b> 搜索 App：中文名、拼音、缩写都能命中</p>
+          <p class="showcase-cap"><b>03</b> 搜索 App：中文名、拼音、缩写都能命中</p>
         </div>
       </div>
     </div>
@@ -723,7 +736,7 @@ code{ font-family: var(--mono); font-size: .9em; }
           <div class="showcase">
             <img src="../assets/img/bytheway/settings-light.jpg" alt="ByTheWay 设置页浅色外观：快捷键、外观、开机自启动与 AI 思考强度" width="1240" height="1130">
           </div>
-          <p class="showcase-cap"><b>03</b> 设置 · 通用：快捷键、外观与思考强度</p>
+          <p class="showcase-cap"><b>04</b> 设置 · 通用：快捷键、外观与思考强度</p>
         </div>
       </div>
     </div>
@@ -802,7 +815,7 @@ code{ font-family: var(--mono); font-size: .9em; }
       <div class="gallery" data-reveal>
         <button type="button" class="is-contain"><img src="../assets/img/bytheway/translate.png" alt="ByTheWay 悬浮窗执行 /translate 翻译 helloworld 为你好世界" width="1240" height="804"><span class="cap"><b>01</b><span>翻译 /translate：流式译文</span></span></button>
         <button type="button" class="is-contain"><img src="../assets/img/bytheway/appsearch.png" alt="ByTheWay 按 Tab 切换到的 App 搜索界面" width="1240" height="352"><span class="cap"><b>02</b><span>App 搜索：输入「微信」命中</span></span></button>
-        <button type="button" class="is-contain"><img src="../assets/img/bytheway/panel.png" alt="ByTheWay 直接对话空态浮窗" width="1240" height="216"><span class="cap"><b>03</b><span>直接对话：居中悬浮窗</span></span></button>
+        <button type="button" class="is-contain"><img src="../assets/img/bytheway/chat.png" alt="ByTheWay 直接对话：用三句话解释什么是闭包" width="1240" height="824"><span class="cap"><b>03</b><span>直接对话：提问与流式回答</span></span></button>
         <button type="button" class="is-contain"><img src="../assets/img/bytheway/calc.png" alt="ByTheWay 本地计算浮窗：/calc (12+8)*3 得到 60" width="1240" height="760"><span class="cap"><b>04</b><span>本地计算 /calc：本机出结果</span></span></button>
         <button type="button" class="is-contain"><img src="../assets/img/bytheway/settings-light.jpg" alt="ByTheWay 设置页浅色外观" width="1240" height="1130"><span class="cap"><b>05</b><span>设置 · 浅色</span></span></button>
         <button type="button" class="is-contain"><img src="../assets/img/bytheway/settings-dark.jpg" alt="ByTheWay 设置页深色外观" width="1240" height="1130"><span class="cap"><b>06</b><span>设置 · 深色</span></span></button>
